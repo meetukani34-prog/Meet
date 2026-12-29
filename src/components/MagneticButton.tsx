@@ -28,10 +28,19 @@ export function MagneticButton({
   const x = useSpring(rawX, { stiffness: 240, damping: 16, mass: 0.35 });
   const y = useSpring(rawY, { stiffness: 240, damping: 16, mass: 0.35 });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const reset = () => {
+    rawX.set(0);
+    rawY.set(0);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Only apply magnetic pull for real mouse/trackpad hover on desktop — never touch/mobile!
+    if (e.pointerType !== "mouse") return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = el.getBoundingClientRect();
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
@@ -39,25 +48,33 @@ export function MagneticButton({
     rawY.set(dy * strength);
   };
 
-  const handleMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
+  const handleClick = () => {
+    reset();
+    onClick?.();
   };
 
   return (
     <motion.div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={reset}
+      onPointerCancel={reset}
+      onBlur={reset}
       style={{ x, y }}
-      className="inline-block will-change-transform"
+      className="block w-full will-change-transform sm:inline-block sm:w-auto"
     >
       {href ? (
-        <a href={href} target={target} rel={rel} className={className}>
+        <a
+          href={href}
+          target={target}
+          rel={rel}
+          onClick={handleClick}
+          className={className}
+        >
           {children}
         </a>
       ) : (
-        <button type="button" onClick={onClick} className={className}>
+        <button type="button" onClick={handleClick} className={className}>
           {children}
         </button>
       )}
