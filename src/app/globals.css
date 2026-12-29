@@ -44,10 +44,67 @@ body {
   outline-offset: 2px;
 }
 
+/* Fast pure-CSS hero entrance (never waits for JS hydration) */
+@keyframes hero-rise {
+  from {
+    transform: translateY(22px);
+    opacity: 0.01;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-photo-in {
+  from {
+    transform: scale(0.975);
+    opacity: 0.01;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.hero-rise-1 {
+  animation: hero-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-rise-2 {
+  animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.hero-rise-3 {
+  animation: hero-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.hero-rise-4 {
+  animation: hero-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+.hero-rise-5 {
+  animation: hero-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.hero-photo-in {
+  animation: hero-photo-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .hero-rise-1,
+  .hero-rise-2,
+  .hero-rise-3,
+  .hero-rise-4,
+  .hero-rise-5,
+  .hero-photo-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }
 
