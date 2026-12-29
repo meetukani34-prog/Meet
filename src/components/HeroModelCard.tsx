@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { SITE_CONFIG } from "@/content";
+import { MagneticButton } from "./MagneticButton";
 
 interface HeroModelCardProps {
   onResumeClick: () => void;
@@ -10,6 +11,12 @@ interface HeroModelCardProps {
 
 export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
+    x: 0.5,
+    y: 0.5,
+    active: false,
+  });
   const [imgFailed, setImgFailed] = useState(false);
 
   // Subtle desktop-only parallax on the portrait
@@ -19,13 +26,158 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
   });
   const photoY = useTransform(scrollYProgress, [0, 1], [0, 48]);
 
+  // Subtle cream/orange dot constellation canvas with short cursor lines (115px radius)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const starCount = window.innerWidth < 640 ? 75 : 175;
+    const stars = Array.from({ length: starCount }, (_, i) => ({
+      rx: ((i * 73) % 100) / 100 + Math.random() * 0.03,
+      ry: ((i * 41) % 100) / 100 + Math.random() * 0.03,
+      r: i % 4 === 0 ? 1.45 : 0.95,
+      a: i % 5 === 0 ? 0.45 : 0.22,
+      orange: i % 4 === 0,
+    }));
+
+    let rafId = 0;
+    let visible = true;
+
+    const draw = () => {
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const s of stars) {
+        ctx.fillStyle = s.orange
+          ? `rgba(249, 115, 22, ${s.a})`
+          : `rgba(245, 234, 214, ${s.a * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!pointerRef.current.active) return;
+
+      const px = pointerRef.current.x * w;
+      const py = pointerRef.current.y * h;
+      const maxDist = 115;
+
+      const nearby = stars
+        .map((s) => {
+          const x = s.rx * w;
+          const y = s.ry * h;
+          return { x, y, d: Math.hypot(x - px, y - py) };
+        })
+        .filter((s) => s.d <= maxDist)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 5);
+
+      for (let i = 0; i < nearby.length; i++) {
+        const target = nearby[i];
+        const fade = 1 - target.d / maxDist;
+        ctx.strokeStyle = `rgba(249, 115, 22, ${(0.18 + fade * 0.48).toFixed(2)})`;
+        ctx.lineWidth = i === 0 ? 1.0 : 0.7;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(target.x, target.y);
+        ctx.stroke();
+
+        ctx.fillStyle = i === 0 ? "#F97316" : "rgba(245, 234, 214, 0.75)";
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, i === 0 ? 2.1 : 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "rgba(249, 115, 22, 0.88)";
+      ctx.beginPath();
+      ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const loop = () => {
+      if (!visible) return;
+      draw();
+      rafId = requestAnimationFrame(loop);
+    };
+
+    draw();
+    if (reduced) {
+      const onResizeReduced = () => {
+        resize();
+        draw();
+      };
+      window.addEventListener("resize", onResizeReduced);
+      return () => window.removeEventListener("resize", onResizeReduced);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(loop);
+        } else {
+          cancelAnimationFrame(rafId);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+    window.addEventListener("resize", resize);
+    rafId = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerRef.current = {
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height,
+      active: true,
+    };
+  };
+
+  const handlePointerLeave = () => {
+    pointerRef.current.active = false;
+  };
+
   return (
     <section
       id="top"
       ref={sectionRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       className="relative overflow-hidden bg-[#050505]"
     >
-      <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:pt-6 md:pb-0 lg:min-h-[min(calc(100svh-6.75rem),630px)] lg:flex-row lg:items-end lg:px-12">
+      {/* Interactive warm cream/orange dot constellation canvas */}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
+      />
+
+      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:pt-6 md:pb-0 lg:min-h-[min(calc(100svh-6.75rem),630px)] lg:flex-row lg:items-end lg:px-12">
         {/* LEFT: Editorial condensed typography & CTAs */}
         <div className="relative z-20 flex flex-col justify-end lg:w-[54%] lg:pb-10 lg:pt-6">
           <h1
@@ -119,38 +271,31 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
             Data Science • AI Builder, Bengaluru, India
           </motion.p>
 
-          {/* Two pill buttons */}
+          {/* Two magnetic pill buttons with spring pull & orange highlight */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.54, ease: [0.22, 1, 0.36, 1] }}
             className="mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:gap-3 lg:mt-9"
           >
-            <a
+            <MagneticButton
               href="#work"
-              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#F97316] px-8 py-3 text-sm font-bold text-[#050505] transition hover:bg-[#fb923c] sm:w-auto"
+              strength={0.36}
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#F97316] px-8 py-3 text-sm font-bold text-[#050505] shadow-[0_0_0_0_rgba(249,115,22,0)] transition-all duration-200 hover:bg-[#fb923c] hover:shadow-[0_0_26px_-4px_rgba(249,115,22,0.55)] sm:w-auto"
             >
               View work
-            </a>
+            </MagneticButton>
 
-            {SITE_CONFIG.resumePath ? (
-              <a
-                href={SITE_CONFIG.resumePath}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#F5EAD6]/70 bg-transparent px-8 py-3 text-sm font-semibold text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316] sm:w-auto"
-              >
-                Resume
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={onResumeClick}
-                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#F5EAD6]/70 bg-transparent px-8 py-3 text-sm font-semibold text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316] sm:w-auto"
-              >
-                Resume
-              </button>
-            )}
+            <MagneticButton
+              href={SITE_CONFIG.resumePath ?? undefined}
+              target={SITE_CONFIG.resumePath ? "_blank" : undefined}
+              rel={SITE_CONFIG.resumePath ? "noopener noreferrer" : undefined}
+              onClick={SITE_CONFIG.resumePath ? undefined : onResumeClick}
+              strength={0.36}
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#F5EAD6]/65 bg-[#050505]/70 px-8 py-3 text-sm font-semibold text-[#F5EAD6] backdrop-blur-sm transition-all duration-200 hover:border-[#F97316] hover:bg-[#F97316]/10 hover:text-[#F97316] hover:shadow-[0_0_22px_-6px_rgba(249,115,22,0.45)] sm:w-auto"
+            >
+              Resume
+            </MagneticButton>
           </motion.div>
         </div>
 
