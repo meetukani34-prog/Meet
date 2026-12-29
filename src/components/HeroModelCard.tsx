@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown, ArrowDownRight, Sparkles } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { HERO, SITE_CONFIG } from "@/content";
+import { MagneticButton } from "./MagneticButton";
 
 interface HeroModelCardProps {
   onResumeClick: () => void;
@@ -363,40 +364,32 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
+              <MagneticButton
                 href="#work"
-                className="inline-flex min-h-[44px] items-center gap-2 bg-cyan-400 px-5 py-2.5 font-mono text-xs font-bold tracking-wide text-slate-950 transition hover:bg-cyan-300"
+                strength={0.36}
+                className="inline-flex min-h-[46px] items-center justify-center bg-[#06d6df] px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors duration-200 hover:bg-cyan-300"
               >
-                <span>See Live Demos</span>
-                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+                See live demos
+              </MagneticButton>
 
-              <a
+              <MagneticButton
                 href="#lab"
-                className="inline-flex min-h-[44px] items-center gap-2 border border-slate-700 bg-[#0b1018]/90 px-5 py-2.5 font-mono text-xs font-semibold text-slate-100 transition hover:border-cyan-400/70 hover:text-cyan-200"
+                strength={0.36}
+                className="inline-flex min-h-[46px] items-center justify-center border border-slate-700/90 bg-[#0b1018]/90 px-5 py-2.5 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:border-cyan-400 hover:text-cyan-300"
               >
-                <Sparkles className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-                <span>Play the Lab</span>
-              </a>
+                Play the lab
+              </MagneticButton>
 
-              {SITE_CONFIG.resumePath ? (
-                <a
-                  href={SITE_CONFIG.resumePath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center px-3 py-2.5 font-mono text-xs font-semibold text-slate-200 underline decoration-slate-600 underline-offset-4 transition hover:text-white hover:decoration-cyan-400"
-                >
-                  Download Résumé
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onResumeClick}
-                  className="inline-flex min-h-[44px] items-center px-3 py-2.5 font-mono text-xs font-semibold text-slate-200 underline decoration-slate-600 underline-offset-4 transition hover:text-white hover:decoration-cyan-400"
-                >
-                  Download Résumé
-                </button>
-              )}
+              <MagneticButton
+                href={SITE_CONFIG.resumePath ?? undefined}
+                target={SITE_CONFIG.resumePath ? "_blank" : undefined}
+                rel={SITE_CONFIG.resumePath ? "noopener noreferrer" : undefined}
+                onClick={SITE_CONFIG.resumePath ? undefined : onResumeClick}
+                strength={0.36}
+                className="inline-flex min-h-[46px] items-center justify-center border border-slate-700/90 bg-[#0b1018]/90 px-5 py-2.5 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:border-cyan-400 hover:text-cyan-300"
+              >
+                Résumé
+              </MagneticButton>
             </div>
           </div>
 

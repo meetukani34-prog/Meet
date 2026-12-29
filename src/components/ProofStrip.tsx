@@ -6,19 +6,18 @@ export function ProofStrip() {
   return (
     <section
       aria-label="Key quantified outcomes"
-      className="marquee-wrapper relative overflow-hidden border-b border-slate-800/80 bg-[#0d131d] py-4"
+      className="marquee-wrapper relative overflow-hidden border-b border-slate-800/80 bg-[#090e15] py-5"
     >
-      <div className="animate-marquee items-center gap-6 px-4">
+      <div className="animate-marquee items-center gap-10 px-6 sm:gap-14">
         {items.map((item, idx) => (
           <div
             key={`${item.label}-${idx}`}
-            className="flex shrink-0 items-center gap-3 rounded-full border border-slate-800 bg-slate-950/60 px-4 py-2"
+            className="flex shrink-0 items-baseline gap-2.5"
           >
-            <span className="font-display text-sm font-bold text-cyan-300">
+            <span className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
               {item.stat}
             </span>
-            <span className="h-3 w-px bg-slate-700" aria-hidden="true" />
-            <span className="font-mono text-xs text-slate-300">
+            <span className="font-mono text-xs text-slate-400">
               {item.label}
             </span>
           </div>
