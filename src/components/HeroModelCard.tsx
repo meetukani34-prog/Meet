@@ -128,12 +128,12 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
     };
     resize();
 
-    const starCount = window.innerWidth < 640 ? 55 : 120;
+    const starCount = window.innerWidth < 640 ? 80 : 185;
     const stars = Array.from({ length: starCount }, (_, i) => ({
-      rx: ((i * 73) % 100) / 100 + Math.random() * 0.025,
-      ry: ((i * 41) % 100) / 100 + Math.random() * 0.025,
-      r: i % 4 === 0 ? 1.4 : 0.9,
-      a: i % 5 === 0 ? 0.55 : 0.28,
+      rx: ((i * 73) % 100) / 100 + Math.random() * 0.03,
+      ry: ((i * 41) % 100) / 100 + Math.random() * 0.03,
+      r: i % 4 === 0 ? 1.45 : 0.95,
+      a: i % 5 === 0 ? 0.58 : 0.3,
       cyan: i % 3 === 0,
     }));
 
@@ -154,39 +154,43 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
         ctx.fill();
       }
 
+      // Connect cursor ONLY to nearby dots within a short radius for a tight, clean constellation
+      if (!pointerRef.current.active) return;
+
       const px = pointerRef.current.x * w;
       const py = pointerRef.current.y * h;
+      const maxDist = 115;
 
-      const sorted = SKILL_NODES.map((node) => ({
-        node,
-        x: node.x * w,
-        y: node.y * h,
-        d: Math.hypot(node.x * w - px, node.y * h - py),
-      })).sort((a, b) => a.d - b.d);
+      const nearby = stars
+        .map((s) => {
+          const x = s.rx * w;
+          const y = s.ry * h;
+          return { x, y, d: Math.hypot(x - px, y - py) };
+        })
+        .filter((s) => s.d <= maxDist)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 5);
 
-      const maxLines = pointerRef.current.active ? 5 : 4;
-      for (let i = 0; i < Math.min(maxLines, sorted.length); i++) {
-        const target = sorted[i];
-        const alpha = i === 0 ? 0.55 : 0.28;
-        ctx.strokeStyle = `rgba(34, 211, 238, ${alpha})`;
-        ctx.lineWidth = i === 0 ? 1.1 : 0.75;
+      for (let i = 0; i < nearby.length; i++) {
+        const target = nearby[i];
+        const fade = 1 - target.d / maxDist;
+        ctx.strokeStyle = `rgba(34, 211, 238, ${(0.22 + fade * 0.48).toFixed(2)})`;
+        ctx.lineWidth = i === 0 ? 1.0 : 0.7;
         ctx.beginPath();
         ctx.moveTo(px, py);
         ctx.lineTo(target.x, target.y);
         ctx.stroke();
 
-        ctx.fillStyle = i === 0 ? "#22d3ee" : "rgba(34,211,238,0.6)";
+        ctx.fillStyle = i === 0 ? "#22d3ee" : "rgba(34, 211, 238, 0.75)";
         ctx.beginPath();
-        ctx.arc(target.x, target.y, i === 0 ? 2.4 : 1.6, 0, Math.PI * 2);
+        ctx.arc(target.x, target.y, i === 0 ? 2.2 : 1.6, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      if (pointerRef.current.active) {
-        ctx.fillStyle = "rgba(34, 211, 238, 0.9)";
-        ctx.beginPath();
-        ctx.arc(px, py, 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.fillStyle = "rgba(34, 211, 238, 0.92)";
+      ctx.beginPath();
+      ctx.arc(px, py, 1.9, 0, Math.PI * 2);
+      ctx.fill();
     };
 
     const loop = () => {
