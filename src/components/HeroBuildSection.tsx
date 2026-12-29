@@ -9,21 +9,6 @@ import { useBuilder } from "./BuilderContext";
 const TAGLINE = "I build AI products that actually ship.";
 const SUBTITLE = "Data Science • AI Builder, Bengaluru, India";
 
-const SKILL_NODES = [
-  { label: "Artificial Intelligence", x: 0.24, y: 0.24 },
-  { label: "Machine Learning", x: 0.42, y: 0.34 },
-  { label: "Data Science", x: 0.14, y: 0.46 },
-  { label: "Python", x: 0.62, y: 0.22 },
-  { label: "Next.js", x: 0.78, y: 0.36 },
-  { label: "FastAPI", x: 0.32, y: 0.68 },
-  { label: "TypeScript", x: 0.56, y: 0.58 },
-  { label: "Supabase", x: 0.72, y: 0.72 },
-  { label: "Google Gemini API", x: 0.88, y: 0.2 },
-  { label: "Oracle Cloud AI", x: 0.18, y: 0.78 },
-  { label: "React", x: 0.48, y: 0.76 },
-  { label: "Tailwind CSS", x: 0.84, y: 0.56 },
-];
-
 type BuildPhase = "done" | "building";
 
 function CursorBadge({
@@ -106,31 +91,28 @@ export function HeroBuildSection() {
   const drawRef = useRef<(() => void) | null>(null);
   const rafPendingRef = useRef(false);
 
-  const { animationsDisabled, setHeroBuilding, sendToIdleMargins } = useBuilder();
+  const { animationsDisabled, setHeroBuilding, exitCursors } = useBuilder();
 
   const [imgFailed, setImgFailed] = useState(false);
-  const [nearestSkill, setNearestSkill] = useState("Artificial Intelligence");
   const [phase, setPhase] = useState<BuildPhase>("done");
-  const [elapsedMs, setElapsedMs] = useState(3000);
+  const [elapsedMs, setElapsedMs] = useState(2350);
   const [isMobileIntro, setIsMobileIntro] = useState(false);
-  const [box, setBox] = useState<{ w: number; h: number }>({ w: 1440, h: 680 });
+  const [box, setBox] = useState<{ w: number; h: number }>({ w: 1400, h: 660 });
   const startedRef = useRef(false);
 
-  // Subtle desktop-only parallax on the portrait
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const photoY = useTransform(scrollYProgress, [0, 1], [0, 44]);
+  const photoY = useTransform(scrollYProgress, [0, 1], [0, 40]);
 
   const finishIntro = () => {
-    setElapsedMs(3000);
+    setElapsedMs(2350);
     setPhase("done");
     setHeroBuilding(false);
-    sendToIdleMargins();
+    exitCursors();
   };
 
-  // Trigger fast 2.8s self-building hero sequence on page load
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
@@ -145,7 +127,7 @@ export function HeroBuildSection() {
 
     if (reduced || savedSkip) {
       setPhase("done");
-      setElapsedMs(3000);
+      setElapsedMs(2350);
       setHeroBuilding(false);
       return;
     }
@@ -157,7 +139,7 @@ export function HeroBuildSection() {
     if (!desktopCapable) {
       setIsMobileIntro(true);
       setPhase("done");
-      setElapsedMs(3000);
+      setElapsedMs(2350);
       setHeroBuilding(false);
       return;
     }
@@ -172,7 +154,6 @@ export function HeroBuildSection() {
     setHeroBuilding(true);
   }, [setHeroBuilding]);
 
-  // If user clicks "Skip animations" during hero build
   useEffect(() => {
     if (animationsDisabled && phase === "building") {
       finishIntro();
@@ -180,26 +161,32 @@ export function HeroBuildSection() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animationsDisabled, phase]);
 
-  // Fast 2.85s timeline via requestAnimationFrame (pauses when tab hidden)
+  // Fast wall-clock 2.3s hero build sequence (hero + all counters 100% settled well under 3s!)
   useEffect(() => {
     if (phase !== "building") return;
 
-    const totalMs = 2850;
+    const totalMs = 2300;
     let rafId = 0;
-    let lastTs = performance.now();
-    let acc = 0;
+    let startTs = performance.now();
+    let hiddenAt: number | null = null;
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        hiddenAt = performance.now();
+      } else if (hiddenAt !== null) {
+        startTs += performance.now() - hiddenAt;
+        hiddenAt = null;
+      }
+    };
 
     const tick = (now: number) => {
       if (document.hidden) {
-        lastTs = now;
         rafId = requestAnimationFrame(tick);
         return;
       }
-      const dt = Math.min(70, now - lastTs);
-      lastTs = now;
-      acc += dt;
-      setElapsedMs(acc);
-      if (acc >= totalMs) {
+      const elapsed = Math.max(0, now - startTs);
+      setElapsedMs(elapsed);
+      if (elapsed >= totalMs) {
         finishIntro();
         return;
       }
@@ -213,17 +200,19 @@ export function HeroBuildSection() {
       }
     };
 
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", onResize);
     rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
-  // Event-driven dot constellation canvas (0% idle CPU)
+  // Event-driven subtle constellation background
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -240,12 +229,12 @@ export function HeroBuildSection() {
     };
     resize();
 
-    const starCount = window.innerWidth < 640 ? 60 : 150;
+    const starCount = window.innerWidth < 640 ? 55 : 140;
     const stars = Array.from({ length: starCount }, (_, i) => ({
       rx: ((i * 73) % 100) / 100 + ((i * 19) % 30) / 1000,
       ry: ((i * 41) % 100) / 100 + ((i * 23) % 30) / 1000,
-      r: i % 4 === 0 ? 1.45 : 0.95,
-      a: i % 5 === 0 ? 0.45 : 0.22,
+      r: i % 4 === 0 ? 1.4 : 0.9,
+      a: i % 5 === 0 ? 0.42 : 0.2,
       orange: i % 4 === 0,
     }));
 
@@ -266,7 +255,7 @@ export function HeroBuildSection() {
       if (!pointerRef.current.active) return;
       const px = pointerRef.current.x * w;
       const py = pointerRef.current.y * h;
-      const maxDist = 115;
+      const maxDist = 110;
 
       const nearby = stars
         .map((s) => {
@@ -276,28 +265,18 @@ export function HeroBuildSection() {
         })
         .filter((s) => s.d <= maxDist)
         .sort((a, b) => a.d - b.d)
-        .slice(0, 5);
+        .slice(0, 4);
 
       for (let i = 0; i < nearby.length; i++) {
         const target = nearby[i];
         const fade = 1 - target.d / maxDist;
-        ctx.strokeStyle = `rgba(249, 115, 22, ${(0.18 + fade * 0.48).toFixed(2)})`;
-        ctx.lineWidth = i === 0 ? 1.0 : 0.7;
+        ctx.strokeStyle = `rgba(249, 115, 22, ${(0.18 + fade * 0.42).toFixed(2)})`;
+        ctx.lineWidth = i === 0 ? 1.0 : 0.65;
         ctx.beginPath();
         ctx.moveTo(px, py);
         ctx.lineTo(target.x, target.y);
         ctx.stroke();
-
-        ctx.fillStyle = i === 0 ? "#F97316" : "rgba(245, 234, 214, 0.75)";
-        ctx.beginPath();
-        ctx.arc(target.x, target.y, i === 0 ? 2.1 : 1.5, 0, Math.PI * 2);
-        ctx.fill();
       }
-
-      ctx.fillStyle = "rgba(249, 115, 22, 0.88)";
-      ctx.beginPath();
-      ctx.arc(px, py, 1.8, 0, Math.PI * 2);
-      ctx.fill();
     };
 
     drawRef.current = draw;
@@ -325,21 +304,12 @@ export function HeroBuildSection() {
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    pointerRef.current = { x: nx, y: ny, active: true };
+    pointerRef.current = {
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height,
+      active: true,
+    };
     scheduleDraw();
-
-    let best = SKILL_NODES[0];
-    let bestD = Infinity;
-    for (const node of SKILL_NODES) {
-      const d = Math.hypot(node.x - nx, node.y - ny);
-      if (d < bestD) {
-        bestD = d;
-        best = node;
-      }
-    }
-    if (best.label !== nearestSkill) setNearestSkill(best.label);
   };
 
   const handlePointerLeave = () => {
@@ -347,128 +317,123 @@ export function HeroBuildSection() {
     scheduleDraw();
   };
 
-  // --- Snappy 2.85s overlapping timeline helpers ---
+  // --- Snappy wall-clock 2.3s overlapping timeline ---
   const building = phase === "building";
-  const t = building ? elapsedMs : 3000;
+  const t = building ? elapsedMs : 2350;
   const prog = (start: number, end: number) =>
     Math.max(0, Math.min(1, (t - start) / (end - start)));
   const easeOutBack = (x: number) => {
-    const c1 = 1.3;
+    const c1 = 1.25;
     const c3 = c1 + 1;
     return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
   };
   const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
 
-  // Meet & Ukani (fast overlapping drags)
-  const meetP = easeOutBack(prog(80, 560));
-  const meetX = building ? (1 - meetP) * -130 : 0;
-  const meetOpacity = building ? Math.min(1, prog(60, 240)) : 1;
-  const meetSelected = building && t >= 80 && t <= 720;
+  const meetP = easeOutBack(prog(40, 420));
+  const meetX = building ? (1 - meetP) * -110 : 0;
+  const meetOpacity = building ? Math.min(1, prog(30, 170)) : 1;
+  const meetSelected = building && t >= 40 && t <= 560;
 
-  const ukaniP = easeOutBack(prog(360, 860));
-  const ukaniX = building ? (1 - ukaniP) * -130 : 0;
-  const ukaniOpacity = building ? Math.min(1, prog(320, 520)) : 1;
-  const ukaniSelected = building && t >= 360 && t <= 1040;
+  const ukaniP = easeOutBack(prog(220, 620));
+  const ukaniX = building ? (1 - ukaniP) * -110 : 0;
+  const ukaniOpacity = building ? Math.min(1, prog(200, 360)) : 1;
+  const ukaniSelected = building && t >= 220 && t <= 760;
 
-  // Portrait drag-in + quick corner-handle resize (parallel with name!)
-  const photoSlideP = easeOutCubic(prog(220, 840));
-  const photoResizeP = easeOutCubic(prog(840, 1320));
-  const photoX = building ? (1 - photoSlideP) * 145 : 0;
+  const photoSlideP = easeOutCubic(prog(120, 640));
+  const photoResizeP = easeOutCubic(prog(640, 1020));
+  const photoX = building ? (1 - photoSlideP) * 120 : 0;
   const photoScale = building ? 0.9 + photoResizeP * 0.1 : 1;
-  const photoOpacity = building ? Math.min(1, prog(200, 480)) : 1;
-  const photoSelected = building && t >= 260 && t <= 1550;
+  const photoOpacity = building ? Math.min(1, prog(100, 360)) : 1;
+  const photoSelected = building && t >= 160 && t <= 1200;
 
-  // Fast tagline typing (~18ms/char!)
   const taglineCount = building
-    ? Math.floor(prog(920, 1740) * TAGLINE.length)
+    ? Math.floor(prog(680, 1340) * TAGLINE.length)
     : TAGLINE.length;
   const visibleTagline = TAGLINE.slice(0, taglineCount);
-  const typingActive = building && t >= 900 && t <= 1860;
-  const subtitleOpacity = building ? easeOutCubic(prog(1620, 1980)) : 1;
+  const typingActive = building && t >= 660 && t <= 1420;
+  const subtitleOpacity = building ? easeOutCubic(prog(1220, 1540)) : 1;
 
-  // View work drag-in + quick press + Resume pop
-  const viewWorkP = easeOutBack(prog(1480, 1980));
-  const viewWorkX = building ? (1 - viewWorkP) * -65 : 0;
-  const viewWorkY = building ? (1 - viewWorkP) * 24 : 0;
-  const viewWorkOpacity = building ? Math.min(1, prog(1440, 1660)) : 1;
-  const viewWorkPress = building && t >= 2000 && t <= 2200 ? 0.92 : 1;
+  const viewWorkP = easeOutBack(prog(1100, 1520));
+  const viewWorkX = building ? (1 - viewWorkP) * -54 : 0;
+  const viewWorkY = building ? (1 - viewWorkP) * 16 : 0;
+  const viewWorkOpacity = building ? Math.min(1, prog(1060, 1260)) : 1;
+  const viewWorkPress = building && t >= 1540 && t <= 1700 ? 0.92 : 1;
 
-  const resumeP = easeOutBack(prog(1940, 2260));
-  const resumeScale = building ? 0.84 + resumeP * 0.16 : 1;
-  const resumeOpacity = building ? Math.min(1, prog(1920, 2120)) : 1;
+  const resumeP = easeOutBack(prog(1460, 1740));
+  const resumeScale = building ? 0.86 + resumeP * 0.14 : 1;
+  const resumeOpacity = building ? Math.min(1, prog(1440, 1620)) : 1;
 
-  // Fast metrics count-up (< 600ms!)
-  const metricP = building ? easeOutCubic(prog(1960, 2550)) : 1;
+  // Fast counters complete in 550ms (100% settled by 1.85s!)
+  const metricP = building ? easeOutCubic(prog(1300, 1850)) : 1;
   const cgpaVal = (8.15 * metricP).toFixed(2);
   const commitsVal = Math.round(94 * metricP);
   const liveVal = Math.round(4 * metricP);
   const oracleVal = `${Math.round(98 * metricP)}%`;
 
-  // Grid/rulers fade out smoothly before handoff
-  const chromeOpacity = building ? 1 - prog(2280, 2780) : 0;
+  const chromeOpacity = building ? 1 - prog(1800, 2200) : 0;
+  const cursorOpacity = building ? 1 - prog(1880, 2220) : 0;
 
-  // Choreographed builder cursors (hand off smoothly to persistent overlay at 2.85s)
   const cursorPositions = useMemo(() => {
     const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
     const w = box.w;
     const h = box.h;
 
     const ax =
-      t < 560
-        ? lerp(2, 23, easeOutCubic(prog(40, 560)))
-        : t < 900
-        ? lerp(23, 24, easeOutCubic(prog(560, 900)))
-        : lerp(24, 3, easeOutCubic(prog(900, 2800)));
+      t < 420
+        ? lerp(6, 23, easeOutCubic(prog(20, 420)))
+        : t < 680
+        ? lerp(23, 24, easeOutCubic(prog(420, 680)))
+        : lerp(24, 14, easeOutCubic(prog(680, 2150)));
     const ay =
-      t < 560
-        ? lerp(24, 27, easeOutCubic(prog(40, 560)))
-        : t < 900
-        ? lerp(27, 46, easeOutCubic(prog(560, 900)))
-        : lerp(46, 30, easeOutCubic(prog(900, 2800)));
+      t < 420
+        ? lerp(24, 27, easeOutCubic(prog(20, 420)))
+        : t < 680
+        ? lerp(27, 46, easeOutCubic(prog(420, 680)))
+        : lerp(46, 34, easeOutCubic(prog(680, 2150)));
 
     const bx =
-      t < 840
-        ? lerp(98, 72, easeOutCubic(prog(180, 840)))
-        : t < 1340
-        ? lerp(72, 86, easeOutCubic(prog(840, 1340)))
-        : lerp(86, 93, easeOutCubic(prog(1340, 2800)));
+      t < 640
+        ? lerp(88, 72, easeOutCubic(prog(100, 640)))
+        : t < 1020
+        ? lerp(72, 85, easeOutCubic(prog(640, 1020)))
+        : lerp(85, 88, easeOutCubic(prog(1020, 2150)));
     const by =
-      t < 840
-        ? lerp(30, 48, easeOutCubic(prog(180, 840)))
-        : t < 1340
-        ? lerp(48, 70, easeOutCubic(prog(840, 1340)))
-        : lerp(70, 28, easeOutCubic(prog(1340, 2800)));
+      t < 640
+        ? lerp(30, 48, easeOutCubic(prog(100, 640)))
+        : t < 1020
+        ? lerp(48, 69, easeOutCubic(prog(640, 1020)))
+        : lerp(69, 44, easeOutCubic(prog(1020, 2150)));
 
-    const typeP = prog(920, 1740);
+    const typeP = prog(680, 1340);
     const cx =
-      t < 920
-        ? lerp(88, 6, easeOutCubic(prog(580, 920)))
-        : t < 1800
+      t < 680
+        ? lerp(84, 6, easeOutCubic(prog(420, 680)))
+        : t < 1420
         ? lerp(6, 32, typeP)
-        : lerp(32, 90, easeOutCubic(prog(1800, 2800)));
+        : lerp(32, 26, easeOutCubic(prog(1420, 2150)));
     const cy =
-      t < 920
-        ? lerp(12, 62, easeOutCubic(prog(580, 920)))
-        : t < 1800
+      t < 680
+        ? lerp(14, 62, easeOutCubic(prog(420, 680)))
+        : t < 1420
         ? 62
-        : lerp(62, 16, easeOutCubic(prog(1800, 2800)));
+        : lerp(62, 56, easeOutCubic(prog(1420, 2150)));
 
     const dx =
-      t < 1980
-        ? lerp(2, 9.5, easeOutCubic(prog(1380, 1980)))
-        : t < 2240
+      t < 1520
+        ? lerp(4, 9.5, easeOutCubic(prog(1020, 1520)))
+        : t < 1760
         ? 9.5
-        : lerp(9.5, 4, easeOutCubic(prog(2240, 2800)));
+        : lerp(9.5, 6, easeOutCubic(prog(1760, 2150)));
     const dy =
-      t < 1980
-        ? lerp(82, 78.5, easeOutCubic(prog(1380, 1980)))
-        : t < 2240
-        ? 78.5
-        : lerp(78.5, 74, easeOutCubic(prog(2240, 2800)));
+      t < 1520
+        ? lerp(82, 78, easeOutCubic(prog(1020, 1520)))
+        : t < 1760
+        ? 78
+        : lerp(78, 76, easeOutCubic(prog(1760, 2150)));
 
-    const sweepP = easeOutCubic(prog(1960, 2550));
-    const ex = t < 1960 ? lerp(95, 6, prog(1650, 1960)) : lerp(6, 90, sweepP);
-    const ey = 91;
+    const sweepP = easeOutCubic(prog(1300, 1850));
+    const ex = t < 1300 ? lerp(88, 6, prog(1080, 1300)) : lerp(6, 86, sweepP);
+    const ey = 90;
 
     return {
       a: { x: (ax / 100) * w, y: (ay / 100) * h },
@@ -483,7 +448,7 @@ export function HeroBuildSection() {
 
   return (
     <div ref={wrapperRef} className="relative bg-[#050505]">
-      {/* Faint design-tool grid + ruler marks */}
+      {/* Faint design-tool grid + ruler marks during hero build */}
       {building && (
         <div
           aria-hidden="true"
@@ -506,66 +471,29 @@ export function HeroBuildSection() {
               </span>
             ))}
           </div>
-          <div className="absolute top-5 bottom-0 left-0 flex w-5 flex-col items-end justify-between border-r border-[#F5EAD6]/10 bg-[#050505]/60 py-4">
-            {[0, 160, 320, 480, 640, 800].map((val) => (
-              <span key={val} className="h-px w-1.5 bg-[#F5EAD6]/20" />
-            ))}
-          </div>
         </div>
       )}
 
-      {/* Choreographed hero builder cursors (hand off to persistent BuilderContext overlay at 2.85s) */}
+      {/* Hero builder cursors (exit cleanly at 2.65s!) */}
       {building && (
         <div
           aria-hidden="true"
+          style={{ opacity: cursorOpacity }}
           className="pointer-events-none absolute inset-0 z-40 hidden overflow-hidden md:block"
         >
-          <div
-            className="absolute top-0 left-0 will-change-transform"
-            style={{
-              transform: `translate3d(${cursorPositions.a.x}px, ${cursorPositions.a.y}px, 0)`,
-            }}
-          >
+          <div className="absolute top-0 left-0 will-change-transform" style={{ transform: `translate3d(${cursorPositions.a.x}px, ${cursorPositions.a.y}px, 0)` }}>
             <CursorBadge label="Python" bg="#EA580C" text="#F5EAD6" arrowFill="#F97316" />
           </div>
-
-          <div
-            className="absolute top-0 left-0 will-change-transform"
-            style={{
-              transform: `translate3d(${cursorPositions.b.x}px, ${cursorPositions.b.y}px, 0)`,
-              opacity: t >= 150 ? 1 : 0,
-            }}
-          >
+          <div className="absolute top-0 left-0 will-change-transform" style={{ transform: `translate3d(${cursorPositions.b.x}px, ${cursorPositions.b.y}px, 0)`, opacity: t >= 100 ? 1 : 0 }}>
             <CursorBadge label="pandas" bg="#F5EAD6" text="#050505" arrowFill="#F5EAD6" />
           </div>
-
-          <div
-            className="absolute top-0 left-0 will-change-transform transition-opacity duration-150"
-            style={{
-              transform: `translate3d(${cursorPositions.c.x}px, ${cursorPositions.c.y}px, 0)`,
-              opacity: t >= 580 ? 1 : 0,
-            }}
-          >
+          <div className="absolute top-0 left-0 will-change-transform" style={{ transform: `translate3d(${cursorPositions.c.x}px, ${cursorPositions.c.y}px, 0)`, opacity: t >= 420 ? 1 : 0 }}>
             <CursorBadge label="Gemini API" bg="#F9A8D4" text="#050505" arrowFill="#F9A8D4" />
           </div>
-
-          <div
-            className="absolute top-0 left-0 will-change-transform transition-opacity duration-150"
-            style={{
-              transform: `translate3d(${cursorPositions.d.x}px, ${cursorPositions.d.y}px, 0)`,
-              opacity: t >= 1360 ? 1 : 0,
-            }}
-          >
+          <div className="absolute top-0 left-0 will-change-transform" style={{ transform: `translate3d(${cursorPositions.d.x}px, ${cursorPositions.d.y}px, 0)`, opacity: t >= 1020 ? 1 : 0 }}>
             <CursorBadge label="React" bg="#B8A98F" text="#050505" arrowFill="#B8A98F" />
           </div>
-
-          <div
-            className="absolute top-0 left-0 will-change-transform transition-opacity duration-150"
-            style={{
-              transform: `translate3d(${cursorPositions.e.x}px, ${cursorPositions.e.y}px, 0)`,
-              opacity: t >= 1700 ? 1 : 0,
-            }}
-          >
+          <div className="absolute top-0 left-0 will-change-transform" style={{ transform: `translate3d(${cursorPositions.e.x}px, ${cursorPositions.e.y}px, 0)`, opacity: t >= 1100 ? 1 : 0 }}>
             <CursorBadge label="Supabase" bg="#4ADE80" text="#050505" arrowFill="#4ADE80" />
           </div>
         </div>
@@ -579,30 +507,20 @@ export function HeroBuildSection() {
         onPointerLeave={handlePointerLeave}
         className="relative overflow-hidden bg-[#050505]"
       >
-        {/* Interactive warm cream/orange dot constellation canvas */}
         <canvas
           ref={canvasRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
         />
 
-        {/* Live nearest skill to cursor readout (desktop) */}
-        <p
-          aria-live="polite"
-          className="pointer-events-none absolute top-4 right-8 z-30 hidden font-mono text-xs text-[#CFC0A6] md:block lg:right-12"
-        >
-          <span>nearest skill to your cursor:&nbsp;</span>
-          <span className="font-semibold text-[#F97316]">{nearestSkill}</span>
-        </p>
-
-        <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:min-h-[min(calc(100svh-6.75rem),630px)] md:flex-row md:items-end md:pb-0 md:pt-8 lg:px-12">
+        <div className="relative z-10 mx-auto flex max-w-[1400px] flex-col justify-between px-5 pt-4 pb-6 sm:px-8 md:min-h-[min(calc(100svh-8.5rem),580px)] md:flex-row md:items-end md:pb-0 md:pt-6 lg:px-10">
           {/* LEFT: Typography & CTAs */}
-          <div className="relative z-20 flex flex-col justify-end md:w-[52%] md:pb-10 md:pt-6 lg:w-[54%]">
+          <div className="relative z-20 flex flex-col justify-end md:w-[50%] md:pb-10 md:pt-4 lg:w-[52%]">
             <h1
               aria-label="Meet Ukani"
               className="font-condensed uppercase text-[#F5EAD6] select-none"
               style={{
-                fontSize: "clamp(4.2rem, min(14.5vw, 20vh), 12.2rem)",
+                fontSize: "clamp(4.2rem, min(14vw, 19.5vh), 11.8rem)",
                 lineHeight: 0.87,
                 letterSpacing: "-0.02em",
               }}
@@ -614,10 +532,7 @@ export function HeroBuildSection() {
                   }`}
                   style={
                     building
-                      ? {
-                          transform: `translate3d(${meetX}px, 0, 0)`,
-                          opacity: meetOpacity,
-                        }
+                      ? { transform: `translate3d(${meetX}px, 0, 0)`, opacity: meetOpacity }
                       : undefined
                   }
                 >
@@ -632,10 +547,7 @@ export function HeroBuildSection() {
                   }`}
                   style={
                     building
-                      ? {
-                          transform: `translate3d(${ukaniX}px, 0, 0)`,
-                          opacity: ukaniOpacity,
-                        }
+                      ? { transform: `translate3d(${ukaniX}px, 0, 0)`, opacity: ukaniOpacity }
                       : undefined
                   }
                 >
@@ -645,22 +557,22 @@ export function HeroBuildSection() {
               </span>
             </h1>
 
-            {/* Phone-only portrait (<768px) */}
+            {/* Mobile portrait (<768px) with warm rim backlight — never overlaps UKANI */}
             <div
-              className={`relative mx-auto -mt-10 w-full max-w-[300px] sm:-mt-8 sm:max-w-[360px] md:hidden ${
+              className={`relative mx-auto mt-3 w-full max-w-[300px] sm:mt-4 sm:max-w-[340px] md:hidden ${
                 isMobileIntro ? "hero-photo-in" : ""
               }`}
             >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(249,115,22,0.22)_0%,rgba(245,234,214,0.08)_42%,transparent_72%)] blur-xl"
+              />
               {imgFailed ? (
-                <div
-                  role="img"
-                  aria-label="Meet Ukani"
-                  className="flex aspect-square w-full items-center justify-center rounded-2xl bg-[#111111] font-condensed text-7xl text-[#F5EAD6]"
-                >
+                <div role="img" aria-label="Meet Ukani" className="flex aspect-square w-full items-center justify-center rounded-2xl border border-[#F97316]/35 bg-[#111111] font-condensed text-7xl text-[#F5EAD6]">
                   MU
                 </div>
               ) : (
-                <div className="relative aspect-[1/0.88] w-full overflow-hidden">
+                <div className="relative aspect-[1/0.9] w-full overflow-hidden rounded-2xl border border-[#2f2922]/80 bg-[#0b0a08]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/meet-cutout.webp"
@@ -669,22 +581,14 @@ export function HeroBuildSection() {
                     fetchPriority="high"
                     decoding="async"
                     onError={() => setImgFailed(true)}
-                    className="h-full w-full object-contain object-bottom"
+                    className="h-full w-full object-contain object-bottom brightness-[1.09] contrast-[1.10] sepia-[0.03]"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent"
-                  />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#050505] via-[#050505]/50 to-transparent" />
                 </div>
               )}
             </div>
 
-            {/* Tagline (full text always in DOM for SEO) */}
-            <p
-              className={`mt-3 min-h-[1.6em] max-w-xl text-lg font-medium leading-snug text-[#F5EAD6] sm:text-xl md:mt-6 lg:mt-8 lg:text-2xl ${
-                isMobileIntro ? "hero-rise-3" : ""
-              }`}
-            >
+            <p className={`mt-3 min-h-[1.6em] max-w-xl text-lg font-medium leading-snug text-[#F5EAD6] sm:text-xl md:mt-6 lg:text-2xl ${isMobileIntro ? "hero-rise-3" : ""}`}>
               <span className="sr-only">{TAGLINE}</span>
               <span aria-hidden="true">
                 {visibleTagline}
@@ -694,30 +598,19 @@ export function HeroBuildSection() {
               </span>
             </p>
 
-            {/* Subtitle */}
             <p
-              className={`mt-2 font-mono text-xs tracking-wide text-[#CFC0A6] sm:text-sm ${
-                isMobileIntro ? "hero-rise-4" : ""
-              }`}
+              className={`mt-1.5 font-mono text-xs tracking-wide text-[#CFC0A6] sm:text-sm ${isMobileIntro ? "hero-rise-4" : ""}`}
               style={building ? { opacity: subtitleOpacity } : undefined}
             >
               {SUBTITLE}
             </p>
 
-            {/* Two magnetic pill buttons */}
-            <div
-              className={`mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:gap-3 lg:mt-9 ${
-                isMobileIntro ? "hero-rise-5" : ""
-              }`}
-            >
+            <div className={`mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:items-center sm:gap-3 ${isMobileIntro ? "hero-rise-5" : ""}`}>
               <div
                 className="will-change-transform"
                 style={
                   building
-                    ? {
-                        transform: `translate3d(${viewWorkX}px, ${viewWorkY}px, 0) scale(${viewWorkPress})`,
-                        opacity: viewWorkOpacity,
-                      }
+                    ? { transform: `translate3d(${viewWorkX}px, ${viewWorkY}px, 0) scale(${viewWorkPress})`, opacity: viewWorkOpacity }
                     : undefined
                 }
               >
@@ -734,10 +627,7 @@ export function HeroBuildSection() {
                 className="will-change-transform"
                 style={
                   building
-                    ? {
-                        transform: `scale(${resumeScale})`,
-                        opacity: resumeOpacity,
-                      }
+                    ? { transform: `scale(${resumeScale})`, opacity: resumeOpacity }
                     : undefined
                 }
               >
@@ -746,7 +636,7 @@ export function HeroBuildSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   strength={0.36}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#F5EAD6]/65 bg-[#050505]/70 px-8 py-3 text-sm font-semibold text-[#F5EAD6] backdrop-blur-sm transition-all duration-200 hover:border-[#F97316] hover:bg-[#F97316]/10 hover:text-[#F97316] hover:shadow-[0_0_22px_-6px_rgba(249,115,22,0.45)] sm:w-auto"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#F5EAD6]/65 bg-[#050505]/70 px-8 py-3 text-sm font-semibold text-[#F5EAD6] backdrop-blur-sm transition-all duration-200 hover:border-[#F97316] hover:bg-[#F97316]/10 hover:text-[#F97316] sm:w-auto"
                 >
                   Resume
                 </MagneticButton>
@@ -754,29 +644,33 @@ export function HeroBuildSection() {
             </div>
           </div>
 
-          {/* RIGHT: Tablet + Desktop cutout portrait */}
+          {/* RIGHT: Relit portrait with deliberate warm studio rim & soft frame glow */}
           <motion.div
             style={{ y: photoY }}
-            className="pointer-events-none relative z-10 hidden md:flex md:w-[54%] md:-ml-[8%] md:items-end md:justify-end lg:w-[56%] lg:-ml-[10%]"
+            className="pointer-events-none relative z-10 hidden md:flex md:w-[54%] md:-ml-[6%] md:items-end md:justify-end lg:w-[52%]"
           >
             <div
-              className="relative h-[min(460px,68svh)] w-full max-w-[520px] will-change-transform lg:h-[min(580px,74svh)] lg:max-w-[650px] xl:h-[min(620px,76svh)] xl:max-w-[700px]"
+              className="relative h-[min(450px,68svh)] w-full max-w-[540px] will-change-transform lg:h-[min(545px,72svh)] lg:max-w-[610px]"
               style={
                 building
-                  ? {
-                      transform: `translate3d(${photoX}px, 0, 0) scale(${photoScale})`,
-                      opacity: photoOpacity,
-                      transformOrigin: "center bottom",
-                    }
+                  ? { transform: `translate3d(${photoX}px, 0, 0) scale(${photoScale})`, opacity: photoOpacity, transformOrigin: "center bottom" }
                   : undefined
               }
             >
+              {/* Warm studio backlight halo so Meet stands out crisply against #050505 */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[14%] right-[8%] top-[10%] bottom-[8%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.22)_0%,rgba(245,234,214,0.10)_38%,transparent_72%)] blur-2xl"
+              />
+
+              {/* Deliberate thin editorial edge frame behind portrait */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[14%] right-[6%] top-[15%] bottom-[6%] rounded-t-[2rem] border border-[#F97316]/25 border-b-0 bg-gradient-to-b from-[#17120d]/70 via-[#0e0c0a]/35 to-transparent shadow-[0_0_60px_-20px_rgba(249,115,22,0.28)]"
+              />
+
               {imgFailed ? (
-                <div
-                  role="img"
-                  aria-label="Meet Ukani"
-                  className="flex h-full w-full items-center justify-center rounded-2xl bg-[#111111] font-condensed text-9xl text-[#F5EAD6]"
-                >
+                <div role="img" aria-label="Meet Ukani" className="relative flex h-full w-full items-center justify-center rounded-2xl bg-[#111111] font-condensed text-9xl text-[#F5EAD6]">
                   MU
                 </div>
               ) : (
@@ -789,27 +683,16 @@ export function HeroBuildSection() {
                     fetchPriority="high"
                     decoding="async"
                     onError={() => setImgFailed(true)}
-                    className="h-full w-full object-contain object-bottom"
+                    className="relative z-10 h-full w-full object-contain object-bottom brightness-[1.10] contrast-[1.12] saturate-[0.98] sepia-[0.03] drop-shadow-[0_0_24px_rgba(249,115,22,0.18)]"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#050505] to-transparent"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-[#050505] to-transparent"
-                  />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-[#050505] via-[#050505]/60 to-transparent" />
                 </>
               )}
 
-              {/* Selection frame visible during portrait drag & resize */}
+              {/* Selection outline during portrait drag & corner resize */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute left-[11%] right-[5%] top-[16%] bottom-[12%] border border-dashed border-[#F97316]/85 transition-opacity duration-300 ${
+                className={`pointer-events-none absolute left-[14%] right-[6%] top-[15%] bottom-[6%] z-30 border border-dashed border-[#F97316]/85 transition-opacity duration-300 ${
                   photoSelected ? "opacity-100" : "opacity-0"
                 }`}
               >
@@ -829,53 +712,31 @@ export function HeroBuildSection() {
       {/* SLIM METRICS PROOF STRIP */}
       <section
         aria-label="Key quantified outcomes"
-        className="relative z-20 border-y border-[#221e19] bg-[#050505] py-5 sm:py-6"
+        className="relative z-20 border-y border-[#221e19] bg-[#050505] py-4 sm:py-5"
       >
-        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-6 gap-y-5 px-5 sm:grid-cols-3 sm:px-8 lg:grid-cols-5 lg:px-12">
+        <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-x-6 gap-y-4 px-5 sm:grid-cols-3 sm:px-8 lg:grid-cols-5 lg:px-10">
           <div className="flex flex-col gap-0.5">
-            <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">
-              {cgpaVal}
-            </span>
-            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">
-              CGPA
-            </span>
+            <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">{cgpaVal}</span>
+            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">CGPA</span>
           </div>
-
           <div className="flex flex-col gap-0.5">
-            <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">
-              {commitsVal}
-            </span>
-            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">
-              solo commits on SARVAM-X
-            </span>
+            <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">{commitsVal}</span>
+            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">solo commits on SARVAM-X</span>
           </div>
-
           <div className="flex flex-col gap-0.5">
-            <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">
-              {liveVal}
-            </span>
-            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">
-              live projects
-            </span>
+            <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">{liveVal}</span>
+            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">live projects</span>
           </div>
-
           <div className="flex flex-col gap-0.5">
             <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">
               {oracleVal}
               <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#F97316] align-middle" />
             </span>
-            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">
-              Oracle AI Foundations
-            </span>
+            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">Oracle AI Foundations</span>
           </div>
-
           <div className="col-span-2 flex flex-col gap-0.5 sm:col-span-1">
-            <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">
-              VP
-            </span>
-            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">
-              All Student Clubs
-            </span>
+            <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">VP</span>
+            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">All Student Clubs</span>
           </div>
         </div>
       </section>

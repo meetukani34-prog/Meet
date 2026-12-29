@@ -10,7 +10,7 @@ import { SectionOutline } from "./SectionOutline";
 
 export function Playground() {
   const [tab, setTab] = useState<"terminal" | "minilab">("terminal");
-  const { moveCursorToElement, sendToIdleMargins, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
     durationMs: 950,
@@ -18,12 +18,12 @@ export function Playground() {
       if (!cursorsEnabled) return;
       const heading = el.querySelector("h2");
       const term = el.querySelector("[data-lab-panel]");
-      moveCursorToElement("react", heading, { anchorX: 0.6, anchorY: 0.5, durationMs: 260 });
-      moveCursorToElement("gemini", term, { anchorX: 0.28, anchorY: 0.16, durationMs: 320, click: true });
+      moveCursorToElement("react", heading, { anchorX: 0.65, anchorY: 0.5, durationMs: 260 });
+      moveCursorToElement("gemini", term, { anchorX: 0.28, anchorY: 0.16, durationMs: 300, click: true });
       window.setTimeout(() => {
-        moveCursorToElement("supabase", term, { anchorX: 0.55, anchorY: 0.52, durationMs: 300 });
-      }, 340);
-      window.setTimeout(() => sendToIdleMargins(), 920);
+        moveCursorToElement("supabase", term, { anchorX: 0.58, anchorY: 0.5, durationMs: 290 });
+      }, 320);
+      window.setTimeout(() => exitCursors(), 900);
     },
   });
 
@@ -33,15 +33,15 @@ export function Playground() {
     <section
       id="lab"
       ref={ref}
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-7 sm:py-9"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
               02 // OPTIONAL PLAYGROUND
             </p>
-            <h2 className="relative mt-2 inline-block font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
+            <h2 className="relative mt-1.5 inline-block font-condensed text-[clamp(2.1rem,4vw,3.1rem)] uppercase leading-[0.96] tracking-[0.01em] text-[#F5EAD6]">
               The Model Lab
               <SectionOutline active={building && progress < 0.45} label="lab.shell" />
             </h2>

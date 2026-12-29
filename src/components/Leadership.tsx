@@ -7,19 +7,19 @@ import { useSectionBuild } from "./useSectionBuild";
 import { SectionOutline } from "./SectionOutline";
 
 export function Leadership() {
-  const { moveCursorToElement, sendToIdleMargins, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 950,
+    durationMs: 920,
     onBuildStart: (el) => {
       if (!cursorsEnabled) return;
       const cards = el.querySelectorAll("[data-lead-card]");
-      if (cards[0]) moveCursorToElement("python", cards[0], { anchorX: 0.88, anchorY: 0.25, durationMs: 300 });
-      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.14, anchorY: 0.35, durationMs: 300 });
+      if (cards[0]) moveCursorToElement("python", cards[0], { anchorX: 0.85, anchorY: 0.25, durationMs: 280 });
+      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.16, anchorY: 0.35, durationMs: 280 });
       window.setTimeout(() => {
-        if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.5, anchorY: 0.15, durationMs: 260, click: true });
-      }, 420);
-      window.setTimeout(() => sendToIdleMargins(), 920);
+        if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.5, anchorY: 0.15, durationMs: 240, click: true });
+      }, 390);
+      window.setTimeout(() => exitCursors(), 880);
     },
   });
 
@@ -27,17 +27,17 @@ export function Leadership() {
     <section
       id="leadership"
       ref={ref}
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-7 sm:py-9"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
           03 // CAMPUS LEADERSHIP
         </p>
-        <h2 className="mt-2 font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
+        <h2 className="mt-1.5 font-condensed text-[clamp(2.1rem,4vw,3.1rem)] uppercase leading-[0.96] tracking-[0.01em] text-[#F5EAD6]">
           Leading All Student Clubs
         </h2>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
           {LEADERSHIP.map((item, idx) => {
             const Icon = idx === 0 ? Crown : Code2;
             const isCurrent = idx === 0;

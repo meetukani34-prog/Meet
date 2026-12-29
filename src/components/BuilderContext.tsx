@@ -30,10 +30,11 @@ export const CURSOR_LIST: CursorMeta[] = [
 
 export interface CursorMove {
   id: CursorId;
-  x: number; // viewport px
-  y: number; // viewport px
+  x: number;
+  y: number;
   durationMs?: number;
   click?: boolean;
+  visible?: boolean;
 }
 
 interface CursorState {
@@ -45,25 +46,19 @@ interface CursorState {
 }
 
 interface BuilderContextValue {
-  /** True only on desktop (>=768px), fine pointer, no reduced-motion, not skipped */
   cursorsEnabled: boolean;
-  /** True if user toggled Skip animations OR prefers-reduced-motion */
   animationsDisabled: boolean;
-  /** True if hero initial build is currently running */
   heroBuilding: boolean;
   setHeroBuilding: (val: boolean) => void;
   toggleSkipAnimations: () => void;
   moveCursors: (moves: CursorMove[]) => void;
-  /** Move a cursor to the center or corner of an element in current viewport coords */
   moveCursorToElement: (
     id: CursorId,
     el: Element | null,
     opts?: { anchorX?: number; anchorY?: number; durationMs?: number; click?: boolean }
   ) => void;
-  /** Return cursors to safe empty black margins for brisk idle roaming */
-  sendToIdleMargins: (ids?: CursorId[]) => void;
-  /** Hide or show persistent overlay (e.g. during hero initial build when hero renders its own timed layer if desired) */
-  setOverlayVisible: (val: boolean) => void;
+  /** Gracefully fly cursors off-stage and fade them out so they NEVER park over text or clip at edges */
+  exitCursors: (ids?: CursorId[]) => void;
 }
 
 const SKIP_KEY = "mu_skip_anims_v1";
@@ -76,8 +71,7 @@ const DEFAULT_CONTEXT: BuilderContextValue = {
   toggleSkipAnimations: () => {},
   moveCursors: () => {},
   moveCursorToElement: () => {},
-  sendToIdleMargins: () => {},
-  setOverlayVisible: () => {},
+  exitCursors: () => {},
 };
 
 const BuilderContext = createContext<BuilderContextValue>(DEFAULT_CONTEXT);
@@ -86,58 +80,20 @@ export function useBuilder() {
   return useContext(BuilderContext);
 }
 
-// Safe margin anchors (% of viewport) so idle cursors stay in empty black space
-const IDLE_SPOTS: Record<CursorId, { x: number; y: number }[]> = {
-  python: [
-    { x: 0.03, y: 0.28 },
-    { x: 0.04, y: 0.56 },
-    { x: 0.025, y: 0.41 },
-  ],
-  pandas: [
-    { x: 0.93, y: 0.24 },
-    { x: 0.92, y: 0.46 },
-    { x: 0.94, y: 0.34 },
-  ],
-  react: [
-    { x: 0.035, y: 0.72 },
-    { x: 0.05, y: 0.82 },
-    { x: 0.025, y: 0.64 },
-  ],
-  supabase: [
-    { x: 0.91, y: 0.74 },
-    { x: 0.935, y: 0.61 },
-    { x: 0.895, y: 0.83 },
-  ],
-  gemini: [
-    { x: 0.91, y: 0.14 },
-    { x: 0.86, y: 0.12 },
-    { x: 0.93, y: 0.19 },
-  ],
-};
-
 export function BuilderProvider({ children }: { children: ReactNode }) {
   const [cursorsEnabled, setCursorsEnabled] = useState(false);
   const [animationsDisabled, setAnimationsDisabled] = useState(false);
   const [heroBuilding, setHeroBuilding] = useState(false);
-  const [overlayVisible, setOverlayVisible] = useState(true);
-  const idleTickRef = useRef(0);
-  const busyUntilRef = useRef<Record<CursorId, number>>({
-    python: 0,
-    pandas: 0,
-    react: 0,
-    supabase: 0,
-    gemini: 0,
-  });
+  const exitTimersRef = useRef<Partial<Record<CursorId, ReturnType<typeof setTimeout>>>>({});
 
   const [cursors, setCursors] = useState<Record<CursorId, CursorState>>({
-    python: { x: 48, y: 240, durationMs: 320, clicking: false, visible: false },
-    pandas: { x: 1280, y: 200, durationMs: 320, clicking: false, visible: false },
-    react: { x: 64, y: 620, durationMs: 320, clicking: false, visible: false },
-    supabase: { x: 1260, y: 640, durationMs: 320, clicking: false, visible: false },
-    gemini: { x: 1200, y: 120, durationMs: 320, clicking: false, visible: false },
+    python: { x: -80, y: 200, durationMs: 280, clicking: false, visible: false },
+    pandas: { x: 1520, y: 200, durationMs: 280, clicking: false, visible: false },
+    react: { x: -80, y: 500, durationMs: 280, clicking: false, visible: false },
+    supabase: { x: 1520, y: 500, durationMs: 280, clicking: false, visible: false },
+    gemini: { x: 1200, y: -40, durationMs: 280, clicking: false, visible: false },
   });
 
-  // Evaluate capabilities & saved skip preference
   useEffect(() => {
     const evaluate = () => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -184,24 +140,25 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const moveCursors = useCallback((moves: CursorMove[]) => {
-    const now = performance.now();
     setCursors((prev) => {
       const next = { ...prev };
       for (const m of moves) {
-        const dur = m.durationMs ?? 320;
-        busyUntilRef.current[m.id] = Math.max(busyUntilRef.current[m.id], now + dur + 250);
+        if (exitTimersRef.current[m.id]) {
+          clearTimeout(exitTimersRef.current[m.id]);
+          delete exitTimersRef.current[m.id];
+        }
+        const dur = m.durationMs ?? 290;
         next[m.id] = {
-          x: m.x,
-          y: m.y,
+          x: Math.max(16, Math.min(window.innerWidth - 135, m.x)),
+          y: Math.max(72, Math.min(window.innerHeight - 56, m.y)),
           durationMs: dur,
           clicking: Boolean(m.click),
-          visible: true,
+          visible: m.visible ?? true,
         };
       }
       return next;
     });
 
-    // Clear click pulse quickly
     const clickIds = moves.filter((m) => m.click).map((m) => m.id);
     if (clickIds.length > 0) {
       window.setTimeout(() => {
@@ -212,7 +169,7 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
           }
           return next;
         });
-      }, 240);
+      }, 210);
     }
   }, []);
 
@@ -224,67 +181,43 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
     ) => {
       if (!el) return;
       const rect = el.getBoundingClientRect();
+      // Ignore off-screen targets so cursors never clip behind viewport edges
+      if (rect.bottom < 40 || rect.top > window.innerHeight - 20) return;
       const ax = opts?.anchorX ?? 0.5;
       const ay = opts?.anchorY ?? 0.5;
       moveCursors([
         {
           id,
-          x: Math.max(12, Math.min(window.innerWidth - 96, rect.left + rect.width * ax)),
-          y: Math.max(72, Math.min(window.innerHeight - 68, rect.top + rect.height * ay)),
-          durationMs: opts?.durationMs ?? 310,
+          x: rect.left + rect.width * ax,
+          y: rect.top + rect.height * ay,
+          durationMs: opts?.durationMs ?? 290,
           click: opts?.click,
+          visible: true,
         },
       ]);
     },
     [moveCursors]
   );
 
-  const sendToIdleMargins = useCallback(
-    (ids?: CursorId[]) => {
-      const list = ids ?? CURSOR_LIST.map((c) => c.id);
-      const tick = idleTickRef.current++;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      setCursors((prev) => {
-        const next = { ...prev };
-        for (const id of list) {
-          const spots = IDLE_SPOTS[id];
-          const spot = spots[tick % spots.length];
-          next[id] = {
-            ...next[id],
-            x: Math.round(spot.x * w),
-            y: Math.round(spot.y * h),
-            durationMs: 1100,
-            clicking: false,
-            visible: true,
-          };
-        }
-        return next;
-      });
-    },
-    []
-  );
-
-  // Brisk idle roaming whenever cursors aren't busy building a section
-  useEffect(() => {
-    if (!cursorsEnabled || heroBuilding) return;
-
-    // Show cursors gently in safe margins right away
-    sendToIdleMargins();
-
-    const interval = window.setInterval(() => {
-      if (document.hidden) return;
-      const now = performance.now();
-      const idleIds = CURSOR_LIST.map((c) => c.id).filter(
-        (id) => now > busyUntilRef.current[id]
-      );
-      if (idleIds.length > 0) {
-        sendToIdleMargins(idleIds);
+  // Fade cursors cleanly away toward nearest horizontal edge after finishing a section
+  const exitCursors = useCallback((ids?: CursorId[]) => {
+    const list = ids ?? CURSOR_LIST.map((c) => c.id);
+    setCursors((prev) => {
+      const next = { ...prev };
+      for (const id of list) {
+        const cur = prev[id];
+        const goLeft = cur.x < window.innerWidth / 2;
+        next[id] = {
+          ...cur,
+          x: goLeft ? Math.max(16, cur.x - 24) : Math.min(window.innerWidth - 135, cur.x + 24),
+          durationMs: 300,
+          clicking: false,
+          visible: false,
+        };
       }
-    }, 2200);
-
-    return () => clearInterval(interval);
-  }, [cursorsEnabled, heroBuilding, sendToIdleMargins]);
+      return next;
+    });
+  }, []);
 
   return (
     <BuilderContext.Provider
@@ -296,14 +229,13 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
         toggleSkipAnimations,
         moveCursors,
         moveCursorToElement,
-        sendToIdleMargins,
-        setOverlayVisible,
+        exitCursors,
       }}
     >
       {children}
 
-      {/* Persistent desktop Figma-style cursor overlay traveling across ALL sections */}
-      {cursorsEnabled && overlayVisible && (
+      {/* Persistent desktop Figma-style cursor overlay — never clips, never parks statically over text */}
+      {cursorsEnabled && !heroBuilding && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-40 hidden overflow-hidden md:block"
@@ -318,8 +250,8 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
                   transform: `translate3d(${st.x}px, ${st.y}px, 0) scale(${
                     st.clicking ? 0.84 : 1
                   })`,
-                  opacity: st.visible ? 0.94 : 0,
-                  transition: `transform ${st.durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease`,
+                  opacity: st.visible ? 0.96 : 0,
+                  transition: `transform ${st.durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease`,
                 }}
               >
                 <div className="flex flex-col items-start">

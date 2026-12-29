@@ -63,7 +63,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
     >
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12"
+        className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10"
       >
         {/* Left: small cream text "Meet Ukani" — scrolls back to top */}
         <button

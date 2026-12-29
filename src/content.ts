@@ -6,6 +6,8 @@ export interface Project {
   subtitle: string;
   liveUrl: string;
   githubUrl: string;
+  thumbnail?: string;
+  accentColor: string;
   category: ("AI-ML" | "Full-Stack" | "Community")[];
   flagship?: boolean;
   badge?: string;
@@ -88,6 +90,8 @@ export const PROJECTS: Project[] = [
     subtitle: "Solo-built AI Learning & Security Platform",
     liveUrl: "https://sarvam-x.vercel.app/",
     githubUrl: "https://github.com/meetukani34-prog/SARVAM-X",
+    thumbnail: "/projects/sarvam-x.webp",
+    accentColor: "#F97316",
     category: ["AI-ML", "Full-Stack"],
     flagship: true,
     badge: "SOLO BUILD · 94 COMMITS",
@@ -127,6 +131,8 @@ export const PROJECTS: Project[] = [
     subtitle: "AI Exam Portal",
     liveUrl: "https://examnew-phi.vercel.app/",
     githubUrl: "https://github.com/meetukani34-prog/ExamGuard",
+    thumbnail: "/projects/examguard.webp",
+    accentColor: "#F5EAD6",
     category: ["AI-ML", "Full-Stack"],
     badge: "LIVE DEPLOYED",
     ownershipNote: "AI exam portal and monitoring project",
@@ -160,6 +166,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Digital Healthcare Identity",
     liveUrl: "https://universal-health-qr.vercel.app/",
     githubUrl: "https://github.com/meetukani34-prog/Universal-Health-QR",
+    accentColor: "#B8A98F",
     category: ["Full-Stack", "Community"],
     badge: "LIVE DEPLOYED",
     ownershipNote: "Digital healthcare identity system",
@@ -193,6 +200,8 @@ export const PROJECTS: Project[] = [
     subtitle: "Ayurveda Clinical Trial Management System",
     liveUrl: "https://ayurctms.vercel.app/",
     githubUrl: "https://github.com/meetukani34-prog/SIH",
+    thumbnail: "/projects/ayurctms.webp",
+    accentColor: "#EA580C",
     category: ["Full-Stack", "Community"],
     badge: "TEAM PROJECT — SMART INDIA HACKATHON",
     ownershipNote: "Team project built for Smart India Hackathon",

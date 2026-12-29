@@ -6,20 +6,20 @@ import { useBuilder } from "./BuilderContext";
 import { useSectionBuild } from "./useSectionBuild";
 
 export function Certifications() {
-  const { moveCursorToElement, sendToIdleMargins, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 900,
+    durationMs: 880,
     onBuildStart: (el) => {
       if (!cursorsEnabled) return;
       const rows = el.querySelectorAll("[data-cert-row]");
-      if (rows[0]) moveCursorToElement("python", rows[0], { anchorX: 0.72, anchorY: 0.5, durationMs: 280 });
+      if (rows[0]) moveCursorToElement("python", rows[0], { anchorX: 0.72, anchorY: 0.5, durationMs: 260 });
       window.setTimeout(() => {
         if (rows[rows.length - 1]) {
-          moveCursorToElement("python", rows[rows.length - 1], { anchorX: 0.72, anchorY: 0.5, durationMs: 320 });
+          moveCursorToElement("python", rows[rows.length - 1], { anchorX: 0.72, anchorY: 0.5, durationMs: 300 });
         }
-      }, 320);
-      window.setTimeout(() => sendToIdleMargins(), 860);
+      }, 280);
+      window.setTimeout(() => exitCursors(), 820);
     },
   });
 
@@ -27,21 +27,21 @@ export function Certifications() {
     <section
       id="certifications"
       ref={ref}
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-7 sm:py-9"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
           05 // CREDENTIALS
         </p>
-        <h2 className="mt-2 font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
+        <h2 className="mt-1.5 font-condensed text-[clamp(2.1rem,4vw,3.1rem)] uppercase leading-[0.96] tracking-[0.01em] text-[#F5EAD6]">
           Certifications
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-[#CFC0A6]">
+        <p className="mt-1.5 max-w-2xl text-sm text-[#CFC0A6]">
           Public listing displays certification title, issuer, score and year —
           credential IDs are intentionally omitted for privacy.
         </p>
 
-        <div className="mt-8 overflow-hidden rounded-2xl border border-[#26221c] bg-[#111111]">
+        <div className="mt-5 overflow-hidden rounded-2xl border border-[#26221c] bg-[#111111]">
           <div className="divide-y divide-[#221e19]">
             {CERTIFICATIONS.map((cert, idx) => {
               const p = Math.max(0, Math.min(1, (progress - idx * 0.09) / 0.45));

@@ -6,24 +6,26 @@ import { useBuilder } from "./BuilderContext";
 export type SectionPhase = "waiting" | "building" | "done";
 
 interface UseSectionBuildOptions {
-  /** Total build animation duration in ms (default 1050ms — fast & energetic) */
+  /** Total build animation duration in ms (0.8s–1.2s fast & energetic) */
   durationMs?: number;
   /** Called once right when the section starts building */
   onBuildStart?: (sectionEl: HTMLElement) => void;
-  /** Intersection threshold (default 0.25) */
+  /** Trigger early as the section enters the viewport */
   threshold?: number;
+  rootMargin?: string;
 }
 
 /**
- * Coordinates a single fast build animation when a section scrolls ~25% into view.
- * - Safe for SSR: starts "done" on server so content is visible if JS fails.
- * - Fast scrolling past a section immediately snaps it to "done".
- * - Respects prefers-reduced-motion and the footer "Skip animations" toggle.
+ * Coordinates a single fast build animation right as a section enters the viewport.
+ * - Starts "done" on SSR so content is always visible for SEO / no-JS.
+ * - Fast scroll past a section instantly snaps it to "done".
+ * - Scrolling back up never replays.
  */
 export function useSectionBuild({
-  durationMs = 1050,
+  durationMs = 1000,
   onBuildStart,
-  threshold = 0.22,
+  threshold = 0.08,
+  rootMargin = "0px 0px -10% 0px",
 }: UseSectionBuildOptions = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { animationsDisabled, cursorsEnabled } = useBuilder();
@@ -38,18 +40,17 @@ export function useSectionBuild({
     if (!el) return;
 
     if (animationsDisabled) {
+      startedRef.current = true;
       setPhase("done");
       setProgress(1);
-      startedRef.current = true;
       return;
     }
 
-    // If section is already above or inside viewport when mounted after reload, complete immediately
     const rect = el.getBoundingClientRect();
     if (rect.bottom < 0) {
+      startedRef.current = true;
       setPhase("done");
       setProgress(1);
-      startedRef.current = true;
       return;
     }
 
@@ -67,9 +68,10 @@ export function useSectionBuild({
       startedRef.current = true;
       setPhase("building");
       setProgress(0);
-      onStartRef.current?.(el);
+      // Slight delay so React commits visible starting frame before cursor positions compute
+      requestAnimationFrame(() => onStartRef.current?.(el));
 
-      const total = cursorsEnabled ? durationMs : Math.min(durationMs, 650);
+      const total = cursorsEnabled ? durationMs : Math.min(durationMs, 600);
       let startTs = performance.now();
 
       const step = (now: number) => {
@@ -96,20 +98,19 @@ export function useSectionBuild({
         if (entry.isIntersecting) {
           runBuild();
           io.disconnect();
-        } else if (entry.boundingClientRect.bottom < 40) {
-          // Visitor scrolled fast past this section — finish immediately!
+        } else if (entry.boundingClientRect.bottom < 80) {
           completeNow();
           io.disconnect();
         }
       },
-      { threshold }
+      { threshold, rootMargin }
     );
     io.observe(el);
 
     const onScrollFastCheck = () => {
       if (startedRef.current) return;
       const r = el.getBoundingClientRect();
-      if (r.bottom < 40) {
+      if (r.bottom < 80) {
         completeNow();
         io.disconnect();
       }
@@ -121,7 +122,7 @@ export function useSectionBuild({
       io.disconnect();
       window.removeEventListener("scroll", onScrollFastCheck);
     };
-  }, [animationsDisabled, cursorsEnabled, durationMs, threshold]);
+  }, [animationsDisabled, cursorsEnabled, durationMs, threshold, rootMargin]);
 
   return {
     ref: sectionRef,

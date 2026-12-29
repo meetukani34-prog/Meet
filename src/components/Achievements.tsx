@@ -7,17 +7,17 @@ import { useSectionBuild } from "./useSectionBuild";
 import { SectionOutline } from "./SectionOutline";
 
 export function Achievements() {
-  const { moveCursorToElement, sendToIdleMargins, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 950,
+    durationMs: 920,
     onBuildStart: (el) => {
       if (!cursorsEnabled) return;
       const cards = el.querySelectorAll("article");
-      if (cards[0]) moveCursorToElement("pandas", cards[0], { anchorX: 0.5, anchorY: 0.25, durationMs: 280 });
-      if (cards[1]) moveCursorToElement("supabase", cards[1], { anchorX: 0.5, anchorY: 0.25, durationMs: 320 });
-      if (cards[2]) moveCursorToElement("gemini", cards[2], { anchorX: 0.5, anchorY: 0.25, durationMs: 340 });
-      window.setTimeout(() => sendToIdleMargins(), 920);
+      if (cards[0]) moveCursorToElement("pandas", cards[0], { anchorX: 0.5, anchorY: 0.25, durationMs: 260 });
+      if (cards[1]) moveCursorToElement("supabase", cards[1], { anchorX: 0.5, anchorY: 0.25, durationMs: 300 });
+      if (cards[2]) moveCursorToElement("gemini", cards[2], { anchorX: 0.5, anchorY: 0.25, durationMs: 320 });
+      window.setTimeout(() => exitCursors(), 880);
     },
   });
 
@@ -25,15 +25,15 @@ export function Achievements() {
     <section
       id="achievements"
       ref={ref}
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-7 sm:py-9"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
               04 // PODIUM &amp; LEADERBOARD
             </p>
-            <h2 className="mt-2 font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
+            <h2 className="mt-1.5 font-condensed text-[clamp(2.1rem,4vw,3.1rem)] uppercase leading-[0.96] tracking-[0.01em] text-[#F5EAD6]">
               Achievements
             </h2>
           </div>
@@ -43,7 +43,7 @@ export function Achievements() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-5 grid gap-5 md:grid-cols-3">
           {ACHIEVEMENTS.map((item, idx) => {
             const isOrange = item.accent === "orange";
             const p = Math.max(0, Math.min(1, (progress - idx * 0.12) / 0.55));
