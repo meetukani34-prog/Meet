@@ -22,6 +22,8 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 4.5rem;
   background-color: var(--bg);
   color: var(--cream);
 }

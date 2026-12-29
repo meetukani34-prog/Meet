@@ -128,27 +128,27 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
           <h3 className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6]">
             {project.title}
           </h3>
-          <p className="mt-1 font-mono text-xs text-[#B8A98F]">
+          <p className="mt-1 font-mono text-xs text-[#CFC0A6]">
             {project.subtitle}
           </p>
         </div>
 
         {/* Problem -> Build -> Result summary */}
         <div className="mt-4 space-y-2.5 text-sm leading-relaxed">
-          <p className="text-[#B8A98F]">
+          <p className="text-[#CFC0A6]">
             <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F97316]">
               Problem:
             </span>
             {project.problem}
           </p>
-          <p className="text-[#F5EAD6]/90">
+          <p className="text-[#F5EAD6]/92">
             <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F5EAD6]">
               Build:
             </span>
             {project.build}
           </p>
-          <p className="text-[#F5EAD6]/90">
-            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B8A98F]">
+          <p className="text-[#F5EAD6]/92">
+            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#CFC0A6]">
               Result:
             </span>
             {project.result}
@@ -217,11 +217,21 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
 
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#F5EAD6]/55 bg-transparent px-4 py-2 font-mono text-xs font-semibold text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316]"
+          >
+            <span>GitHub</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#3a332a] bg-transparent px-4 py-2 font-mono text-xs text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#3a332a] bg-transparent px-4 py-2 font-mono text-xs text-[#CFC0A6] transition hover:border-[#F97316] hover:text-[#F97316]"
           >
             <span>{expanded ? "Hide Details" : "How it's scoped"}</span>
             {expanded ? (

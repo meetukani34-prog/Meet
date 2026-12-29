@@ -6,7 +6,6 @@ import { SITE_CONFIG } from "@/content";
 
 interface NavProps {
   onLogoEasterEgg: () => void;
-  onResumeClick: () => void;
 }
 
 const NAV_LINKS = [
@@ -41,6 +40,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
   }, []);
 
   const handleLogoClick = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
     clickCountRef.current += 1;
     if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
     if (clickCountRef.current >= 5) {
@@ -65,11 +65,11 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
         aria-label="Primary navigation"
         className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12"
       >
-        {/* Left: small cream text "Meet Ukani" */}
+        {/* Left: small cream text "Meet Ukani" — scrolls back to top */}
         <button
           type="button"
           onClick={handleLogoClick}
-          className="whitespace-nowrap text-sm font-medium tracking-wide text-[#F5EAD6] transition hover:text-[#F97316]"
+          className="cursor-pointer whitespace-nowrap text-sm font-medium tracking-wide text-[#F5EAD6] transition hover:text-[#F97316]"
         >
           {SITE_CONFIG.name}
         </button>
@@ -85,7 +85,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
                   className={`text-sm transition ${
                     isActive
                       ? "text-[#F5EAD6]"
-                      : "text-[#B8A98F] hover:text-[#F5EAD6]"
+                      : "text-[#C8B99E] hover:text-[#F5EAD6]"
                   }`}
                 >
                   {link.label}
@@ -97,7 +97,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
 
         {/* Right: Open to internships + Read it as a page + orange Contact link */}
         <div className="flex items-center gap-3 lg:gap-5">
-          <span className="hidden items-center gap-2 text-xs text-[#B8A98F] lg:inline-flex">
+          <span className="hidden items-center gap-2 text-xs text-[#C8B99E] lg:inline-flex">
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F97316] opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F97316]" />
@@ -107,7 +107,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
 
           <a
             href="/read"
-            className="hidden text-xs font-medium text-[#F5EAD6] underline decoration-[#B8A98F]/70 underline-offset-4 transition hover:text-[#F97316] hover:decoration-[#F97316] md:inline-flex"
+            className="hidden text-xs font-medium text-[#F5EAD6] underline decoration-[#C8B99E]/70 underline-offset-4 transition hover:text-[#F97316] hover:decoration-[#F97316] md:inline-flex"
           >
             Read it as a page
           </a>
@@ -134,7 +134,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
       {/* Mobile menu drawer */}
       {menuOpen && (
         <div className="border-t border-[#221e19] bg-[#050505] px-5 py-4 md:hidden">
-          <div className="mb-3 flex items-center gap-2 rounded-full border border-[#2a251f] bg-[#111111] px-3.5 py-2 text-xs text-[#B8A98F]">
+          <div className="mb-3 flex items-center gap-2 rounded-full border border-[#2a251f] bg-[#111111] px-3.5 py-2 text-xs text-[#C8B99E]">
             <span className="h-2 w-2 rounded-full bg-[#F97316]" aria-hidden="true" />
             {SITE_CONFIG.statusText}
           </div>
@@ -144,7 +144,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
                 <a
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg px-2 text-base font-medium text-[#B8A98F] transition hover:bg-[#111111] hover:text-[#F5EAD6]"
+                  className="flex min-h-[44px] items-center rounded-lg px-2 text-base font-medium text-[#C8B99E] transition hover:bg-[#111111] hover:text-[#F5EAD6]"
                 >
                   {link.label}
                 </a>
@@ -154,7 +154,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
               <a
                 href="/read"
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-[44px] items-center rounded-lg px-2 text-base font-medium text-[#F5EAD6] underline decoration-[#B8A98F]/70 underline-offset-4 transition hover:bg-[#111111] hover:text-[#F97316]"
+                className="flex min-h-[44px] items-center rounded-lg px-2 text-base font-medium text-[#F5EAD6] underline decoration-[#C8B99E]/70 underline-offset-4 transition hover:bg-[#111111] hover:text-[#F97316]"
               >
                 Read it as a page
               </a>

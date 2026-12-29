@@ -5,10 +5,6 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { SITE_CONFIG } from "@/content";
 import { MagneticButton } from "./MagneticButton";
 
-interface HeroModelCardProps {
-  onResumeClick: () => void;
-}
-
 const SKILL_NODES = [
   { label: "Artificial Intelligence", x: 0.24, y: 0.24 },
   { label: "Machine Learning", x: 0.42, y: 0.34 },
@@ -24,7 +20,7 @@ const SKILL_NODES = [
   { label: "Tailwind CSS", x: 0.84, y: 0.56 },
 ];
 
-export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
+export function HeroModelCard() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
@@ -187,9 +183,9 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
       {/* Live nearest skill to cursor readout (desktop) */}
       <p
         aria-live="polite"
-        className="pointer-events-none absolute top-4 right-8 z-30 hidden font-mono text-xs text-[#B8A98F] md:block lg:right-12"
+        className="pointer-events-none absolute top-4 right-8 z-30 hidden font-mono text-xs text-[#CFC0A6] md:block lg:right-12"
       >
-        nearest skill to your cursor:{" "}
+        <span>nearest skill to your cursor:&nbsp;</span>
         <span className="font-semibold text-[#F97316]">{nearestSkill}</span>
       </p>
 
@@ -264,10 +260,9 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
             </MagneticButton>
 
             <MagneticButton
-              href={SITE_CONFIG.resumePath ?? undefined}
-              target={SITE_CONFIG.resumePath ? "_blank" : undefined}
-              rel={SITE_CONFIG.resumePath ? "noopener noreferrer" : undefined}
-              onClick={SITE_CONFIG.resumePath ? undefined : onResumeClick}
+              href={SITE_CONFIG.resumePath ?? "/resume/meet-ukani-resume.pdf"}
+              target="_blank"
+              rel="noopener noreferrer"
               strength={0.36}
               className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#F5EAD6]/65 bg-[#050505]/70 px-8 py-3 text-sm font-semibold text-[#F5EAD6] backdrop-blur-sm transition-all duration-200 hover:border-[#F97316] hover:bg-[#F97316]/10 hover:text-[#F97316] hover:shadow-[0_0_22px_-6px_rgba(249,115,22,0.45)] sm:w-auto"
             >

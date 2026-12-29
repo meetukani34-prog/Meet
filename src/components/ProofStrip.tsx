@@ -26,7 +26,7 @@ export function ProofStrip() {
                 <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#F97316] align-middle" />
               )}
             </span>
-            <span className="font-mono text-[11px] leading-snug text-[#B8A98F] sm:text-xs">
+            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">
               {item.label}
             </span>
           </div>

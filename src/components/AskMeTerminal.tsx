@@ -13,8 +13,8 @@ interface HistoryItem {
 
 const INITIAL_LINES = [
   "MODEL LAB Local Lookup Shell v1.0",
-  "Source: static verified portfolio data (src/content.ts) — NOT an LLM/AI.",
-  "Click any prompt chip below to inspect facts.",
+  "Source: static verified portfolio data — NOT an LLM/AI.",
+  "Click any prompt chip above to inspect facts.",
 ];
 
 export function AskMeTerminal() {
@@ -80,16 +80,23 @@ export function AskMeTerminal() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#2a251e] bg-[#0a0a0a]">
-      {/* Window chrome */}
+      {/* Window chrome with cream/orange dots */}
       <div className="flex items-center justify-between border-b border-[#221e19] bg-[#111111] px-4 py-2.5">
-        <div className="flex items-center gap-2 font-mono text-xs text-[#F5EAD6]">
-          <Terminal className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
-          <span>meet-ukani@model-lab:~</span>
+        <div className="flex items-center gap-3 font-mono text-xs text-[#F5EAD6]">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F97316]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F5EAD6]/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#B8A98F]/60" />
+          </div>
+          <span className="inline-flex items-center gap-1.5">
+            <Terminal className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+            meet-ukani@model-lab:~
+          </span>
         </div>
         <button
           type="button"
           onClick={reset}
-          className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#322c24] bg-[#0a0a0a] px-3 py-1 font-mono text-[11px] text-[#B8A98F] transition hover:border-[#F97316] hover:text-[#F5EAD6]"
+          className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-full border border-[#322c24] bg-[#0a0a0a] px-3 py-1 font-mono text-[11px] text-[#CFC0A6] transition hover:border-[#F97316] hover:text-[#F5EAD6]"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Reset
@@ -98,8 +105,8 @@ export function AskMeTerminal() {
 
       {/* Prompt chips */}
       <div className="border-b border-[#221e19] bg-[#0d0d0d] p-3 sm:p-4">
-        <p className="mb-2.5 font-mono text-[11px] text-[#B8A98F]">
-          Suggested prompts (local JSON lookup only):
+        <p className="mb-2.5 font-mono text-[11px] text-[#CFC0A6]">
+          Suggested prompts (local lookup only):
         </p>
         <div className="flex flex-wrap gap-2">
           {TERMINAL_PROMPTS.map((prompt) => (
@@ -108,7 +115,7 @@ export function AskMeTerminal() {
               type="button"
               onClick={() => runPrompt(prompt)}
               disabled={Boolean(typingText)}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs transition disabled:opacity-50 ${
+              className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs transition disabled:opacity-50 ${
                 activePromptId === prompt.id
                   ? "border-[#F97316] bg-[#F97316]/18 text-[#F5EAD6]"
                   : "border-[#2f2922] bg-[#111111] text-[#F5EAD6] hover:border-[#F97316] hover:text-[#F97316]"
@@ -130,7 +137,7 @@ export function AskMeTerminal() {
         {history.map((entry) => (
           <div key={entry.id} className="space-y-1.5">
             <p className="text-[#F97316]">
-              <span className="text-[#B8A98F]">$ </span>
+              <span className="text-[#CFC0A6]">$ </span>
               {entry.query}
             </p>
             <div className="space-y-1 border-l-2 border-[#F97316]/45 pl-3 text-[#F5EAD6]">

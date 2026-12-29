@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MotionConfig, AnimatePresence, motion } from "framer-motion";
-import { Sparkles, FileText, X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { ScrollEpochBar } from "./ScrollEpochBar";
 import { Nav } from "./Nav";
 import { HeroModelCard } from "./HeroModelCard";
@@ -22,39 +22,27 @@ import { Footer } from "./Footer";
 
 export function PortfolioClient() {
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ title: string; message: string; icon: "spark" | "file" } | null>(null);
-
-  const showToast = (title: string, message: string, icon: "spark" | "file") => {
-    setToast({ title, message, icon });
-    window.setTimeout(() => {
-      setToast((prev) => (prev?.title === title ? null : prev));
-    }, 4500);
-  };
+  const [toast, setToast] = useState<{ title: string; message: string } | null>(null);
 
   const handleEasterEgg = () => {
-    showToast("Achievement Unlocked", "You found the secret run.", "spark");
-  };
-
-  const handleResumePlaceholder = () => {
-    showToast(
-      "Resume Slot Ready",
-      "Drop your PDF into public/resume/ and set resumePath in src/content.ts.",
-      "file"
-    );
+    setToast({
+      title: "Achievement Unlocked",
+      message: "You found the secret run.",
+    });
+    window.setTimeout(() => {
+      setToast(null);
+    }, 4500);
   };
 
   return (
     <MotionConfig reducedMotion="user">
       <ScrollEpochBar />
 
-      <div className="relative flex min-h-screen flex-col bg-[#050505] pb-14 md:pb-11">
-        <Nav
-          onLogoEasterEgg={handleEasterEgg}
-          onResumeClick={handleResumePlaceholder}
-        />
+      <div className="relative flex min-h-screen flex-col bg-[#050505] pb-16 md:pb-12">
+        <Nav onLogoEasterEgg={handleEasterEgg} />
 
         <main id="main-content" className="flex-1">
-          <HeroModelCard onResumeClick={handleResumePlaceholder} />
+          <HeroModelCard />
           <ProofStrip />
           <ProjectGrid
             selectedSkill={selectedSkill}
@@ -73,14 +61,14 @@ export function PortfolioClient() {
           />
           <About />
           <Education />
-          <Contact onResumeClick={handleResumePlaceholder} />
+          <Contact />
         </main>
 
         <Footer />
-        <EpochStatusBar onResumeClick={handleResumePlaceholder} />
+        <EpochStatusBar />
       </div>
 
-      {/* Achievement / status toast */}
+      {/* Achievement toast */}
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -92,11 +80,7 @@ export function PortfolioClient() {
             className="fixed bottom-20 right-4 left-4 z-[70] mx-auto flex max-w-sm items-start gap-3 rounded-2xl border border-[#F97316]/55 bg-[#111111] p-4 shadow-2xl sm:left-auto sm:bottom-14 sm:right-6"
           >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#F97316]/45 bg-[#F97316]/15 text-[#F97316]">
-              {toast.icon === "spark" ? (
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <FileText className="h-4 w-4" aria-hidden="true" />
-              )}
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-mono text-xs font-bold text-[#F97316]">
@@ -110,7 +94,7 @@ export function PortfolioClient() {
               type="button"
               aria-label="Dismiss notification"
               onClick={() => setToast(null)}
-              className="rounded-lg p-1 text-[#B8A98F] hover:bg-[#1a1814] hover:text-[#F5EAD6]"
+              className="rounded-lg p-1 text-[#C8B99E] hover:bg-[#1a1814] hover:text-[#F5EAD6]"
             >
               <X className="h-4 w-4" />
             </button>

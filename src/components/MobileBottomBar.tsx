@@ -3,11 +3,7 @@
 import { Rocket, FileText, Mail } from "lucide-react";
 import { SITE_CONFIG } from "@/content";
 
-interface MobileBottomBarProps {
-  onResumeClick: () => void;
-}
-
-export function MobileBottomBar({ onResumeClick }: MobileBottomBarProps) {
+export function MobileBottomBar() {
   return (
     <nav
       aria-label="Quick mobile actions"
@@ -22,26 +18,15 @@ export function MobileBottomBar({ onResumeClick }: MobileBottomBarProps) {
           <span>Demos</span>
         </a>
 
-        {SITE_CONFIG.resumePath ? (
-          <a
-            href={SITE_CONFIG.resumePath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] font-mono text-xs font-bold text-[#050505]"
-          >
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Resume</span>
-          </a>
-        ) : (
-          <button
-            type="button"
-            onClick={onResumeClick}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] font-mono text-xs font-bold text-[#050505]"
-          >
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Resume</span>
-          </button>
-        )}
+        <a
+          href={SITE_CONFIG.resumePath ?? "/resume/meet-ukani-resume.pdf"}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] font-mono text-xs font-bold text-[#050505]"
+        >
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Resume</span>
+        </a>
 
         <a
           href="#contact"

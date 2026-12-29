@@ -11,7 +11,7 @@ export function Playground() {
   return (
     <section
       id="lab"
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-16 sm:py-24"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -19,10 +19,10 @@ export function Playground() {
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
               02 // OPTIONAL PLAYGROUND
             </p>
-            <h2 className="mt-2 font-display text-[clamp(2rem,4.5vw,3.1rem)] font-bold tracking-tight text-[#F5EAD6]">
+            <h2 className="mt-2 font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
               The Model Lab
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#B8A98F] sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm text-[#CFC0A6] sm:text-base">
               Optional — everything here is also in plain text on this page.
               Poke around the local lookup terminal or the interactive 3-NN toy.
             </p>

@@ -5,6 +5,7 @@ export interface Project {
   shortTitle: string;
   subtitle: string;
   liveUrl: string;
+  githubUrl: string;
   category: ("AI-ML" | "Full-Stack" | "Community")[];
   flagship?: boolean;
   badge?: string;
@@ -41,10 +42,8 @@ export const SITE_CONFIG = {
   email: "meet.ukani01@gmail.com",
   github: "https://github.com/meetukani34-prog",
   linkedin: "https://www.linkedin.com/in/meet-ukani-0146a7383/",
-  // Replace these placeholders once your real files are added to /public:
-  // Example: photoPath: "/Meet.jpeg", resumePath: "/resume/Meet_Ukani_Resume.pdf"
-  photoPath: "/Meet.jpeg" as string | null,
-  resumePath: null as string | null,
+  photoPath: "/meet-cutout.webp" as string | null,
+  resumePath: "/resume/meet-ukani-resume.pdf" as string | null,
   statusText: "Open to internships",
 };
 
@@ -88,6 +87,7 @@ export const PROJECTS: Project[] = [
     shortTitle: "SARVAM-X",
     subtitle: "Solo-built AI Learning & Security Platform",
     liveUrl: "https://sarvam-x.vercel.app/",
+    githubUrl: "https://github.com/meetukani34-prog/SARVAM-X",
     category: ["AI-ML", "Full-Stack"],
     flagship: true,
     badge: "SOLO BUILD · 94 COMMITS",
@@ -126,6 +126,7 @@ export const PROJECTS: Project[] = [
     shortTitle: "ExamGuard",
     subtitle: "AI Exam Portal",
     liveUrl: "https://examnew-phi.vercel.app/",
+    githubUrl: "https://github.com/meetukani34-prog/ExamGuard",
     category: ["AI-ML", "Full-Stack"],
     badge: "LIVE DEPLOYED",
     ownershipNote: "AI exam portal and monitoring project",
@@ -158,6 +159,7 @@ export const PROJECTS: Project[] = [
     shortTitle: "Health QR",
     subtitle: "Digital Healthcare Identity",
     liveUrl: "https://universal-health-qr.vercel.app/",
+    githubUrl: "https://github.com/meetukani34-prog/Universal-Health-QR",
     category: ["Full-Stack", "Community"],
     badge: "LIVE DEPLOYED",
     ownershipNote: "Digital healthcare identity system",
@@ -190,6 +192,7 @@ export const PROJECTS: Project[] = [
     shortTitle: "AyurCTMS",
     subtitle: "Ayurveda Clinical Trial Management System",
     liveUrl: "https://ayurctms.vercel.app/",
+    githubUrl: "https://github.com/meetukani34-prog/SIH",
     category: ["Full-Stack", "Community"],
     badge: "TEAM PROJECT — SMART INDIA HACKATHON",
     ownershipNote: "Team project built for Smart India Hackathon",

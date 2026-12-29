@@ -30,7 +30,7 @@ export function ProjectGrid({ selectedSkill, onClearSkill }: ProjectGridProps) {
   return (
     <section
       id="work"
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-16 sm:py-24"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -38,10 +38,10 @@ export function ProjectGrid({ selectedSkill, onClearSkill }: ProjectGridProps) {
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
               01 // SELECTED WORK
             </p>
-            <h2 className="mt-2 font-display text-[clamp(2rem,4.5vw,3.2rem)] font-bold tracking-tight text-[#F5EAD6]">
+            <h2 className="mt-2 font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
               Experiment Runs
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#B8A98F] sm:text-base">
+            <p className="mt-2 max-w-xl text-sm text-[#CFC0A6] sm:text-base">
               Live, deployed products framed as problem → build → result. Every
               ownership badge is honest: only SARVAM-X is solo-built; AyurCTMS is
               a Smart India Hackathon team project.

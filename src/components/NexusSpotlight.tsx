@@ -7,10 +7,10 @@ export function NexusSpotlight() {
   return (
     <section
       id="nexus"
-      className="relative overflow-hidden border-b border-[#221e19] bg-[#050505] py-16 sm:py-24"
+      className="relative scroll-mt-20 overflow-hidden border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
     >
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-3xl border border-[#2f2922] bg-[#111111] p-6 sm:p-10 lg:p-12">
+        <div className="overflow-hidden rounded-3xl border border-[#2f2922] bg-[#111111] p-6 sm:p-8 lg:p-10">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/45 bg-[#F97316]/12 px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-[#F97316]">
               <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -23,7 +23,7 @@ export function NexusSpotlight() {
 
           <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
-              <h2 className="font-display text-[clamp(1.85rem,4vw,3rem)] font-bold leading-[1.08] tracking-tight text-[#F5EAD6]">
+              <h2 className="font-condensed text-[clamp(2rem,4.2vw,3.3rem)] uppercase leading-[0.98] tracking-[0.01em] text-[#F5EAD6]">
                 {NEXUS_SPOTLIGHT.heading}
               </h2>
 

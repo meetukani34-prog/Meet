@@ -138,14 +138,24 @@ export default function ReadPage() {
                   <strong className="text-[#F5EAD6]">Result:</strong>{" "}
                   {project.result}
                 </p>
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1.5 inline-block text-[15px] text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 hover:text-[#F5EAD6]"
-                >
-                  {project.liveUrl}
-                </a>
+                <div className="mt-1.5 flex flex-wrap items-center gap-4 text-[15px]">
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 hover:text-[#F5EAD6]"
+                  >
+                    Live Demo
+                  </a>
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#F5EAD6] underline decoration-[#C8B99E]/60 underline-offset-4 hover:text-[#F97316]"
+                  >
+                    GitHub
+                  </a>
+                </div>
               </article>
             ))}
           </div>

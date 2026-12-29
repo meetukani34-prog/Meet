@@ -15,9 +15,9 @@ export function ProfilePhoto({
   alt = "Meet Ukani",
 }: ProfilePhotoProps) {
   const [failed, setFailed] = useState(false);
-  const src = SITE_CONFIG.photoPath;
+  const src = SITE_CONFIG.photoPath || "/meet-cutout.webp";
 
-  if (!src || failed) {
+  if (failed) {
     return (
       <div
         role="img"
@@ -35,7 +35,7 @@ export function ProfilePhoto({
       src={src}
       alt={alt}
       onError={() => setFailed(true)}
-      className={`object-cover object-top transition-[filter] duration-300 md:grayscale-[30%] md:hover:grayscale-0 ${className}`}
+      className={`bg-[#0a0a0a] object-cover object-top transition-[filter] duration-300 saturate-[0.9] sepia-[0.08] md:hover:saturate-100 md:hover:sepia-0 ${className}`}
     />
   );
 }

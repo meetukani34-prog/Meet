@@ -5,21 +5,21 @@ export function Certifications() {
   return (
     <section
       id="certifications"
-      className="border-b border-[#221e19] bg-[#050505] py-16 sm:py-24"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
           05 // CREDENTIALS
         </p>
-        <h2 className="mt-2 font-display text-[clamp(2rem,4.5vw,3.1rem)] font-bold tracking-tight text-[#F5EAD6]">
+        <h2 className="mt-2 font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
           Certifications
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-[#B8A98F]">
+        <p className="mt-2 max-w-2xl text-sm text-[#CFC0A6]">
           Public listing displays certification title, issuer, score and year —
           credential IDs are intentionally omitted for privacy.
         </p>
 
-        <div className="mt-10 overflow-hidden rounded-2xl border border-[#26221c] bg-[#111111]">
+        <div className="mt-8 overflow-hidden rounded-2xl border border-[#26221c] bg-[#111111]">
           <div className="divide-y divide-[#221e19]">
             {CERTIFICATIONS.map((cert) => (
               <div

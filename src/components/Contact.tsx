@@ -4,11 +4,7 @@ import { useState } from "react";
 import { Mail, Copy, Check, ArrowUpRight, FileText } from "lucide-react";
 import { CONTACT, SITE_CONFIG } from "@/content";
 
-interface ContactProps {
-  onResumeClick: () => void;
-}
-
-export function Contact({ onResumeClick }: ContactProps) {
+export function Contact() {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -24,26 +20,26 @@ export function Contact({ onResumeClick }: ContactProps) {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-20 sm:py-28"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
           09 // CONTACT
         </p>
 
-        <h2 className="mt-4 font-display text-[clamp(2.4rem,6.5vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[#F5EAD6]">
+        <h2 className="mt-3 font-condensed text-[clamp(2.6rem,6.5vw,4.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
           {CONTACT.heading}
         </h2>
 
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#B8A98F] sm:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#CFC0A6] sm:text-lg">
           {CONTACT.copy}
         </p>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#F97316] px-7 py-3 font-mono text-sm font-bold text-[#050505] transition hover:bg-[#fb923c]"
+            className="inline-flex min-h-[50px] cursor-pointer items-center gap-2 rounded-full bg-[#F97316] px-7 py-3 font-mono text-sm font-bold text-[#050505] transition hover:bg-[#fb923c]"
           >
             {copied ? (
               <>
@@ -60,14 +56,14 @@ export function Contact({ onResumeClick }: ContactProps) {
 
           <a
             href={`mailto:${SITE_CONFIG.email}`}
-            className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-[#3a332a] bg-[#111111] px-6 py-3 font-mono text-xs font-semibold text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316] sm:text-sm"
+            className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#3a332a] bg-[#111111] px-6 py-3 font-mono text-xs font-semibold text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316] sm:text-sm"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
             <span>{SITE_CONFIG.email}</span>
           </a>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <a
             href={SITE_CONFIG.github}
             target="_blank"
@@ -88,26 +84,15 @@ export function Contact({ onResumeClick }: ContactProps) {
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
 
-          {SITE_CONFIG.resumePath ? (
-            <a
-              href={SITE_CONFIG.resumePath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#F5EAD6]/50 bg-transparent px-5 py-2 font-mono text-xs text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316]"
-            >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download Resume</span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={onResumeClick}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#F5EAD6]/50 bg-transparent px-5 py-2 font-mono text-xs text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316]"
-            >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download Resume</span>
-            </button>
-          )}
+          <a
+            href={SITE_CONFIG.resumePath ?? "/resume/meet-ukani-resume.pdf"}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#F5EAD6]/55 bg-transparent px-5 py-2 font-mono text-xs text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316]"
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Download Resume</span>
+          </a>
         </div>
       </div>
     </section>

@@ -5,17 +5,17 @@ export function Education() {
   return (
     <section
       id="education"
-      className="border-b border-[#221e19] bg-[#050505] py-16 sm:py-24"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
           08 // ACADEMICS
         </p>
-        <h2 className="mt-2 font-display text-[clamp(2rem,4.5vw,3.1rem)] font-bold tracking-tight text-[#F5EAD6]">
+        <h2 className="mt-2 font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
           Education
         </h2>
 
-        <div className="mt-10 rounded-3xl border border-[#26221c] bg-[#111111] p-6 sm:p-8 lg:p-10">
+        <div className="mt-8 rounded-3xl border border-[#26221c] bg-[#111111] p-6 sm:p-8 lg:p-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#F97316]/45 bg-[#F97316]/12 text-[#F97316]">

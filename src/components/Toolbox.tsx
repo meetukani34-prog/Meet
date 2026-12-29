@@ -23,7 +23,7 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
   return (
     <section
       id="skills"
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-16 sm:py-24"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -31,10 +31,10 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
               06 // TOOLBOX
             </p>
-            <h2 className="mt-2 font-display text-[clamp(2rem,4.5vw,3.1rem)] font-bold tracking-tight text-[#F5EAD6]">
+            <h2 className="mt-2 font-condensed text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#F5EAD6]">
               Skills &amp; Stack
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#B8A98F] sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm text-[#CFC0A6] sm:text-base">
               No fake percentage bars. Click any skill that links to shipped
               experiments to highlight those projects above.
             </p>
@@ -67,11 +67,11 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visibleGroups.map((group) => (
             <div
               key={group.id}
-              className="rounded-2xl border border-[#26221c] bg-[#111111] p-5 sm:p-6"
+              className="flex h-full flex-col rounded-2xl border border-[#26221c] bg-[#111111] p-5 sm:p-6"
             >
               <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#F97316]">
                 {group.label}

@@ -4,24 +4,30 @@ import { useEffect, useState } from "react";
 import { Copy, Check, Mail, Rocket, FileText } from "lucide-react";
 import { SITE_CONFIG } from "@/content";
 
-interface EpochStatusBarProps {
-  onResumeClick: () => void;
-}
-
-export function EpochStatusBar({ onResumeClick }: EpochStatusBarProps) {
+export function EpochStatusBar() {
   const [epoch, setEpoch] = useState(0);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
+    const updateEpoch = () => {
       const doc = document.documentElement;
-      const total = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const pct = Math.round(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.round(Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)));
       setEpoch(pct);
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+
+    updateEpoch();
+    window.addEventListener("scroll", updateEpoch, { passive: true });
+    window.addEventListener("resize", updateEpoch, { passive: true });
+
+    const ro = new ResizeObserver(updateEpoch);
+    ro.observe(document.body);
+
+    return () => {
+      window.removeEventListener("scroll", updateEpoch);
+      window.removeEventListener("resize", updateEpoch);
+      ro.disconnect();
+    };
   }, []);
 
   const handleCopy = async () => {
@@ -38,7 +44,7 @@ export function EpochStatusBar({ onResumeClick }: EpochStatusBarProps) {
     <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#221e19] bg-[#050505]/95 backdrop-blur-md">
       {/* Desktop status bar */}
       <div className="mx-auto hidden h-11 max-w-[1440px] items-center justify-between px-8 font-mono text-xs md:flex lg:px-12">
-        <div className="flex items-center gap-2.5 text-[#B8A98F]">
+        <div className="flex items-center gap-2.5 text-[#CFC0A6]">
           <span className="h-2 w-2 rounded-full bg-[#F97316]" aria-hidden="true" />
           <span>
             epoch{" "}
@@ -49,7 +55,7 @@ export function EpochStatusBar({ onResumeClick }: EpochStatusBarProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-2 text-[#B8A98F] transition hover:text-[#F97316]"
+          className="inline-flex cursor-pointer items-center gap-2 text-[#CFC0A6] transition hover:text-[#F97316]"
         >
           {copied ? (
             <>
@@ -65,7 +71,7 @@ export function EpochStatusBar({ onResumeClick }: EpochStatusBarProps) {
         </button>
       </div>
 
-      {/* Mobile sticky action bar (Demos / Résumé / Contact) */}
+      {/* Mobile sticky action bar (Demos / Resume / Contact) */}
       <nav
         aria-label="Quick mobile actions"
         className="mx-auto grid max-w-md grid-cols-3 gap-2 px-3 py-2 md:hidden"
@@ -78,26 +84,15 @@ export function EpochStatusBar({ onResumeClick }: EpochStatusBarProps) {
           <span>Demos</span>
         </a>
 
-        {SITE_CONFIG.resumePath ? (
-          <a
-            href={SITE_CONFIG.resumePath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] font-mono text-xs font-bold text-[#050505]"
-          >
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Resume</span>
-          </a>
-        ) : (
-          <button
-            type="button"
-            onClick={onResumeClick}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] font-mono text-xs font-bold text-[#050505]"
-          >
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Resume</span>
-          </button>
-        )}
+        <a
+          href={SITE_CONFIG.resumePath ?? "/resume/meet-ukani-resume.pdf"}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] font-mono text-xs font-bold text-[#050505]"
+        >
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Resume</span>
+        </a>
 
         <a
           href="#contact"
