@@ -13,11 +13,11 @@ export function ScrollEpochBar() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-[60] h-[3px] bg-slate-900/60 pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-[60] h-[2px] bg-[#141414] pointer-events-none"
     >
       <motion.div
         style={{ scaleX }}
-        className="h-full origin-left bg-gradient-to-r from-cyan-400 via-lime-400 to-amber-400 shadow-[0_0_10px_rgba(34,211,238,0.65)]"
+        className="h-full origin-left bg-[#F97316]"
       />
     </div>
   );

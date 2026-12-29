@@ -26,9 +26,9 @@ const BASE_POINTS: ScatterPoint[] = [
 ];
 
 const CLUSTER_COLORS = {
-  "AI/ML": "#22d3ee",
-  Web: "#a3e635",
-  Campus: "#f59e0b",
+  "AI/ML": "#F97316",
+  Web: "#F5EAD6",
+  Campus: "#B8A98F",
 };
 
 export function MiniLab() {
@@ -72,10 +72,10 @@ export function MiniLab() {
   };
 
   return (
-    <div className="grid gap-5 rounded-2xl border border-slate-700/90 bg-[#070b10] p-4 sm:p-5 lg:grid-cols-12">
+    <div className="grid gap-5 rounded-2xl border border-[#2a251e] bg-[#111111] p-4 sm:p-5 lg:grid-cols-12">
       {/* Interactive SVG scatter plot */}
       <div className="lg:col-span-8">
-        <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-[#0a0f17]">
+        <div className="relative overflow-hidden rounded-xl border border-[#26221c] bg-[#0a0a0a]">
           <svg
             viewBox="0 0 100 100"
             onClick={handleClick}
@@ -83,9 +83,9 @@ export function MiniLab() {
             aria-label="Interactive 2D k-nearest neighbors scatter plot toy"
             className="h-[290px] w-full cursor-crosshair select-none sm:h-[340px]"
           >
-            {/* Grid lines */}
+            {/* Subtle warm grid lines */}
             {[20, 40, 60, 80].map((v) => (
-              <g key={v} stroke="rgba(148,163,184,0.12)" strokeWidth="0.3">
+              <g key={v} stroke="rgba(184,169,143,0.12)" strokeWidth="0.3">
                 <line x1={v} y1={0} x2={v} y2={100} />
                 <line x1={0} y1={v} x2={100} y2={v} />
               </g>
@@ -103,7 +103,7 @@ export function MiniLab() {
                   stroke={CLUSTER_COLORS[point.cluster]}
                   strokeWidth="0.55"
                   strokeDasharray="1.8 1.4"
-                  opacity="0.75"
+                  opacity="0.8"
                 />
               ))}
 
@@ -123,7 +123,7 @@ export function MiniLab() {
                   cy={p.y}
                   r="3.2"
                   fill={CLUSTER_COLORS[p.cluster]}
-                  opacity="0.22"
+                  opacity="0.2"
                 />
                 <circle
                   cx={p.x}
@@ -135,7 +135,7 @@ export function MiniLab() {
                   x={p.x}
                   y={p.y - 3.6}
                   textAnchor="middle"
-                  fill="#cbd5e1"
+                  fill="#F5EAD6"
                   fontSize="2.7"
                   fontFamily="monospace"
                 >
@@ -152,11 +152,11 @@ export function MiniLab() {
                   cy={probe.y}
                   r="4"
                   fill="none"
-                  stroke="#ffffff"
+                  stroke="#F5EAD6"
                   strokeWidth="0.6"
                   opacity="0.85"
                 />
-                <circle cx={probe.x} cy={probe.y} r="1.4" fill="#ffffff" />
+                <circle cx={probe.x} cy={probe.y} r="1.4" fill="#F97316" />
               </g>
             )}
           </svg>
@@ -166,17 +166,17 @@ export function MiniLab() {
       {/* Controls & live readout */}
       <div className="flex flex-col justify-between gap-4 lg:col-span-4">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-cyan-300">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F97316]">
             Interactive 3-NN Embedding Toy
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-slate-300">
+          <p className="mt-2 text-xs leading-relaxed text-[#B8A98F]">
             Tap or click anywhere on the scatter plot. This toy runs a real
             client-side k-nearest neighbors lookup (k=3) against Meet&apos;s project
             and achievement clusters.
           </p>
 
-          <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+          <div className="mt-4 rounded-xl border border-[#26221c] bg-[#0a0a0a] p-3.5">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#B8A98F]">
               Predicted Cluster
             </p>
             <p
@@ -184,34 +184,34 @@ export function MiniLab() {
               style={{
                 color: prediction
                   ? CLUSTER_COLORS[prediction.predictedCluster]
-                  : "#f8fafc",
+                  : "#F5EAD6",
               }}
             >
               {prediction ? prediction.predictedCluster : "—"}
             </p>
-            <p className="mt-1 font-mono text-[11px] text-slate-300">
+            <p className="mt-1 font-mono text-[11px] text-[#F5EAD6]/85">
               {selectedLabel}
             </p>
           </div>
 
           {prediction && (
             <div className="mt-3 space-y-1.5">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[#B8A98F]">
                 3 Nearest Neighbors
               </p>
               {prediction.nearest.map(({ point, dist }) => (
                 <div
                   key={point.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-800/80 bg-slate-950/60 px-2.5 py-1.5 font-mono text-[11px]"
+                  className="flex items-center justify-between rounded-lg border border-[#26221c] bg-[#0a0a0a] px-2.5 py-1.5 font-mono text-[11px]"
                 >
-                  <span className="flex items-center gap-2 text-slate-200">
+                  <span className="flex items-center gap-2 text-[#F5EAD6]">
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: CLUSTER_COLORS[point.cluster] }}
                     />
                     {point.label}
                   </span>
-                  <span className="text-slate-400">d={dist.toFixed(1)}</span>
+                  <span className="text-[#B8A98F]">d={dist.toFixed(1)}</span>
                 </div>
               ))}
             </div>
@@ -219,17 +219,17 @@ export function MiniLab() {
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-2">
-          <div className="flex items-center gap-3 font-mono text-[10px] text-slate-300">
+          <div className="flex items-center gap-3 font-mono text-[10px] text-[#B8A98F]">
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-cyan-400" />
+              <span className="h-2 w-2 rounded-full bg-[#F97316]" />
               AI/ML
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-lime-400" />
+              <span className="h-2 w-2 rounded-full bg-[#F5EAD6]" />
               Web
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              <span className="h-2 w-2 rounded-full bg-[#B8A98F]" />
               Campus
             </span>
           </div>
@@ -240,7 +240,7 @@ export function MiniLab() {
               setProbe({ x: 44, y: 46 });
               setSelectedLabel("Reset to center probe");
             }}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-200 transition hover:border-cyan-400/50"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#322c24] bg-[#0a0a0a] px-3 py-1 font-mono text-[11px] text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316]"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             Reset

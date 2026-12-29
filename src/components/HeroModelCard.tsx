@@ -1,481 +1,200 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown } from "lucide-react";
-import { HERO, SITE_CONFIG } from "@/content";
-import { MagneticButton } from "./MagneticButton";
-import { ProfilePhoto } from "./ProfilePhoto";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { SITE_CONFIG } from "@/content";
 
 interface HeroModelCardProps {
   onResumeClick: () => void;
 }
 
-const SKILL_NODES = [
-  { label: "Artificial Intelligence", x: 0.24, y: 0.24 },
-  { label: "Machine Learning", x: 0.42, y: 0.34 },
-  { label: "Data Science", x: 0.14, y: 0.46 },
-  { label: "Python", x: 0.62, y: 0.22 },
-  { label: "Next.js", x: 0.78, y: 0.36 },
-  { label: "FastAPI", x: 0.32, y: 0.68 },
-  { label: "TypeScript", x: 0.56, y: 0.58 },
-  { label: "Supabase", x: 0.72, y: 0.72 },
-  { label: "Google Gemini API", x: 0.88, y: 0.2 },
-  { label: "Oracle Cloud AI", x: 0.18, y: 0.78 },
-  { label: "React", x: 0.48, y: 0.76 },
-  { label: "Tailwind CSS", x: 0.84, y: 0.56 },
-];
-
-// Tight, crisp dot-matrix MU monogram (15 cols x 11 rows)
-const MU_DOTS: string[] = [
-  "##....##.##...#",
-  "###..###.##...#",
-  "####.###.##...#",
-  "##.##.##.##...#",
-  "##.##.##.##...#",
-  "##....##.##...#",
-  "##....##.##...#",
-  "##....##.##...#",
-  "##....##.##...#",
-  "##....##..####.",
-  "##....##...##..",
-];
-
-function DotMatrixMU() {
-  const step = 6.2;
-  const cols = MU_DOTS[0].length;
-  const rows = MU_DOTS.length;
-  const width = (cols - 1) * step + 10;
-  const height = (rows - 1) * step + 10;
-
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      aria-label="MU dot matrix monogram"
-      style={{ width: "100%", height: "100%", maxWidth: "126px", maxHeight: "104px" }}
-    >
-      {MU_DOTS.map((row, r) =>
-        row.split("").map((ch, c) =>
-          ch === "#" ? (
-            <circle
-              key={`${r}-${c}`}
-              cx={c * step + 5}
-              cy={r * step + 5}
-              r={2.25}
-              fill="#22d3ee"
-              opacity={0.95}
-            />
-          ) : (
-            <circle
-              key={`${r}-${c}`}
-              cx={c * step + 5}
-              cy={r * step + 5}
-              r={0.85}
-              fill="#1e293b"
-              opacity={0.45}
-            />
-          )
-        )
-      )}
-    </svg>
-  );
-}
-
-const NAME_LETTERS = "MEET UKANI".split("");
-
 export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
-    x: 0.42,
-    y: 0.34,
-    active: false,
+  const [imgFailed, setImgFailed] = useState(false);
+
+  // Subtle desktop-only parallax on the portrait
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
   });
-
-  const [roleIdx, setRoleIdx] = useState(0);
-  const [nearestSkill, setNearestSkill] = useState("Artificial Intelligence");
-  const [hoveredLetter, setHoveredLetter] = useState<number | null>(null);
-
-  // Rotate role words
-  useEffect(() => {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (reduced) return;
-
-    const id = setInterval(() => {
-      setRoleIdx((i) => (i + 1) % HERO.rotatingRoles.length);
-    }, 2600);
-    return () => clearInterval(id);
-  }, []);
-
-  // Interactive embedding starfield canvas with live nearest-skill lines
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-
-    const starCount = window.innerWidth < 640 ? 80 : 185;
-    const stars = Array.from({ length: starCount }, (_, i) => ({
-      rx: ((i * 73) % 100) / 100 + Math.random() * 0.03,
-      ry: ((i * 41) % 100) / 100 + Math.random() * 0.03,
-      r: i % 4 === 0 ? 1.45 : 0.95,
-      a: i % 5 === 0 ? 0.58 : 0.3,
-      cyan: i % 3 === 0,
-    }));
-
-    let rafId = 0;
-    let visible = true;
-
-    const draw = () => {
-      const w = canvas.width / dpr;
-      const h = canvas.height / dpr;
-      ctx.clearRect(0, 0, w, h);
-
-      for (const s of stars) {
-        ctx.fillStyle = s.cyan
-          ? `rgba(34, 211, 238, ${s.a})`
-          : `rgba(148, 163, 184, ${s.a})`;
-        ctx.beginPath();
-        ctx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Connect cursor ONLY to nearby dots within a short radius for a tight, clean constellation
-      if (!pointerRef.current.active) return;
-
-      const px = pointerRef.current.x * w;
-      const py = pointerRef.current.y * h;
-      const maxDist = 115;
-
-      const nearby = stars
-        .map((s) => {
-          const x = s.rx * w;
-          const y = s.ry * h;
-          return { x, y, d: Math.hypot(x - px, y - py) };
-        })
-        .filter((s) => s.d <= maxDist)
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 5);
-
-      for (let i = 0; i < nearby.length; i++) {
-        const target = nearby[i];
-        const fade = 1 - target.d / maxDist;
-        ctx.strokeStyle = `rgba(34, 211, 238, ${(0.22 + fade * 0.48).toFixed(2)})`;
-        ctx.lineWidth = i === 0 ? 1.0 : 0.7;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(target.x, target.y);
-        ctx.stroke();
-
-        ctx.fillStyle = i === 0 ? "#22d3ee" : "rgba(34, 211, 238, 0.75)";
-        ctx.beginPath();
-        ctx.arc(target.x, target.y, i === 0 ? 2.2 : 1.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = "rgba(34, 211, 238, 0.92)";
-      ctx.beginPath();
-      ctx.arc(px, py, 1.9, 0, Math.PI * 2);
-      ctx.fill();
-    };
-
-    const loop = () => {
-      if (!visible) return;
-      draw();
-      rafId = requestAnimationFrame(loop);
-    };
-
-    draw();
-    if (reduced) {
-      window.addEventListener("resize", () => {
-        resize();
-        draw();
-      });
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible) {
-          cancelAnimationFrame(rafId);
-          rafId = requestAnimationFrame(loop);
-        } else {
-          cancelAnimationFrame(rafId);
-        }
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(canvas);
-    window.addEventListener("resize", resize);
-    rafId = requestAnimationFrame(loop);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    pointerRef.current = { x: nx, y: ny, active: true };
-
-    let best = SKILL_NODES[0];
-    let bestD = Infinity;
-    for (const node of SKILL_NODES) {
-      const d = Math.hypot(node.x - nx, node.y - ny);
-      if (d < bestD) {
-        bestD = d;
-        best = node;
-      }
-    }
-    if (best.label !== nearestSkill) setNearestSkill(best.label);
-  };
-
-  const handlePointerLeave = () => {
-    pointerRef.current.active = false;
-  };
+  const photoY = useTransform(scrollYProgress, [0, 1], [0, 48]);
 
   return (
     <section
       id="top"
       ref={sectionRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative overflow-hidden border-b border-slate-800/80 bg-[#080c12]"
+      className="relative overflow-hidden bg-[#050505]"
     >
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
-      />
-
-      <div className="relative z-10 mx-auto max-w-[1440px] px-4 pt-7 pb-12 sm:px-6 sm:pt-9 sm:pb-14 lg:px-8">
-        {/* Top meta line: location + live nearest skill to cursor */}
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] sm:text-xs">
-          <p className="text-slate-400">
-            Data Science • AI • Builder, Bengaluru, India
-          </p>
-          <p className="hidden text-slate-400 sm:block">
-            nearest skill to your cursor:{" "}
-            <span className="font-semibold text-cyan-300">{nearestSkill}</span>
-          </p>
-        </div>
-
-        {/* GIANT edge-to-edge kinetic MEET UKANI wordmark */}
-        <h1
-          aria-label="Meet Ukani"
-          onMouseLeave={() => setHoveredLetter(null)}
-          className="mt-3 select-none whitespace-nowrap font-sans text-white sm:mt-4"
-          style={{
-            fontSize: "clamp(3.1rem, 13.8vw, 12.2rem)",
-            lineHeight: 0.88,
-            letterSpacing: "-0.045em",
-          }}
-        >
-          {NAME_LETTERS.map((char, idx) => {
-            if (char === " ") {
-              return (
-                <span key={`space-${idx}`} className="inline-block w-[0.22em]">
-                  {" "}
-                </span>
-              );
-            }
-
-            // Idle: full wordmark ultra-bold (900)
-            // Hover: smooth variable-weight wave peaking at 900 under cursor, tapering to 200 away
-            let weight = 900;
-            if (hoveredLetter !== null) {
-              const dist = Math.abs(hoveredLetter - idx);
-              if (dist === 0) weight = 900;
-              else if (dist === 1) weight = 780;
-              else if (dist === 2) weight = 560;
-              else if (dist === 3) weight = 360;
-              else weight = 200;
-            }
-
-            return (
-              <span
-                key={`${char}-${idx}`}
-                onMouseEnter={() => setHoveredLetter(idx)}
-                className="inline-block text-white"
-                style={{
-                  fontWeight: weight,
-                  fontVariationSettings: `"wght" ${weight}`,
-                  transition:
-                    "font-weight 220ms cubic-bezier(0.22,1,0.36,1), font-variation-settings 220ms cubic-bezier(0.22,1,0.36,1)",
-                }}
-              >
-                {char}
-              </span>
-            );
-          })}
-        </h1>
-
-        {/* Lower split: Editorial left + Sharp architectural Model Card right */}
-        <div className="mt-8 grid items-end gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-10">
-          {/* Left column */}
-          <div className="lg:col-span-7">
-            <div className="min-h-[1.5rem] font-mono text-xs text-cyan-300 sm:text-sm">
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={HERO.rotatingRoles[roleIdx]}
-                  initial={{ y: 8, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -8, opacity: 0 }}
-                  transition={{ duration: 0.24 }}
-                  className="inline-block font-medium"
-                >
-                  {HERO.rotatingRoles[roleIdx]}
-                </motion.span>
-              </AnimatePresence>
-            </div>
-
-            <h2
-              className="mt-2 max-w-2xl font-display font-bold text-white"
-              style={{
-                fontSize: "clamp(2.1rem, 4.4vw, 3.85rem)",
-                lineHeight: 1.03,
-                letterSpacing: "-0.03em",
-              }}
-            >
-              {HERO.headline}
-            </h2>
-
-            <p className="mt-5 font-sans text-sm font-semibold text-white sm:text-base">
-              {HERO.splitLine}
-            </p>
-
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              {HERO.subheadline}
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <MagneticButton
-                href="#work"
-                strength={0.36}
-                className="inline-flex min-h-[46px] items-center justify-center bg-[#06d6df] px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors duration-200 hover:bg-cyan-300"
-              >
-                See live demos
-              </MagneticButton>
-
-              <MagneticButton
-                href="#lab"
-                strength={0.36}
-                className="inline-flex min-h-[46px] items-center justify-center border border-slate-700/90 bg-[#0b1018]/90 px-5 py-2.5 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:border-cyan-400 hover:text-cyan-300"
-              >
-                Play the lab
-              </MagneticButton>
-
-              <MagneticButton
-                href={SITE_CONFIG.resumePath ?? undefined}
-                target={SITE_CONFIG.resumePath ? "_blank" : undefined}
-                rel={SITE_CONFIG.resumePath ? "noopener noreferrer" : undefined}
-                onClick={SITE_CONFIG.resumePath ? undefined : onResumeClick}
-                strength={0.36}
-                className="inline-flex min-h-[46px] items-center justify-center border border-slate-700/90 bg-[#0b1018]/90 px-5 py-2.5 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:border-cyan-400 hover:text-cyan-300"
-              >
-                Résumé
-              </MagneticButton>
-            </div>
-          </div>
-
-          {/* Right column: Razor-sharp hairline architectural Model Card */}
-          <motion.aside
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
-            aria-label="Model card metrics"
-            className="lg:col-span-5"
+      <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:pt-8 md:pb-0 lg:min-h-[630px] lg:flex-row lg:items-end lg:px-12">
+        {/* LEFT: Editorial condensed typography & CTAs */}
+        <div className="relative z-20 flex flex-col justify-end lg:w-[54%] lg:pb-16 lg:pt-10">
+          <h1
+            aria-label="Meet Ukani"
+            className="font-condensed uppercase text-[#F5EAD6] select-none"
+            style={{
+              fontSize: "clamp(4.4rem, 19vw, 13.5rem)",
+              lineHeight: 0.87,
+              letterSpacing: "-0.02em",
+            }}
           >
-            <div className="border border-slate-800/95 bg-[#0a0f17]/92 backdrop-blur-sm">
-              {/* Top row: Portrait photo + inputs->outputs pipeline */}
-              <div className="flex border-b border-slate-800/95">
-                <div className="flex w-[148px] shrink-0 items-center justify-center border-r border-slate-800/95 bg-[#0d1420] p-3.5 sm:w-[168px] sm:p-4">
-                  <div className="h-[124px] w-[112px] overflow-hidden rounded-xl border border-cyan-400/60 shadow-[0_0_24px_-4px_rgba(139,92,246,0.45)] sm:h-[136px] sm:w-[126px]">
-                    <ProfilePhoto
-                      alt="Meet Ukani"
-                      className="h-full w-full"
-                      fallbackTextClassName="text-3xl"
-                    />
-                  </div>
-                </div>
+            <span className="block overflow-hidden pb-[0.04em]">
+              <motion.span
+                initial={{ y: "105%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{
+                  duration: 0.72,
+                  delay: 0.05,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="block"
+              >
+                Meet
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden pb-[0.04em]">
+              <motion.span
+                initial={{ y: "105%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{
+                  duration: 0.76,
+                  delay: 0.16,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="block"
+              >
+                Ukani
+              </motion.span>
+            </span>
+          </h1>
 
-                <div className="flex flex-1 flex-col justify-center p-5 font-mono text-xs">
-                  <p className="text-[11px] text-slate-400">inputs</p>
-                  <p className="mt-0.5 font-sans text-sm font-semibold text-white">
-                    messy data
-                  </p>
-                  <ArrowDown
-                    className="my-2 h-3.5 w-3.5 text-cyan-400"
-                    aria-hidden="true"
-                  />
-                  <p className="text-[11px] text-slate-400">outputs</p>
-                  <p className="mt-0.5 font-sans text-sm font-semibold text-cyan-300">
-                    shipped products
-                  </p>
-                </div>
+          {/* Mobile portrait placed cleanly below the name so text never covers the face */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.85, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mx-auto -mt-12 w-full max-w-[270px] lg:hidden"
+          >
+            {imgFailed ? (
+              <div
+                role="img"
+                aria-label="Meet Ukani"
+                className="flex aspect-square w-full items-center justify-center rounded-2xl bg-[#111111] font-condensed text-7xl text-[#F5EAD6]"
+              >
+                MU
               </div>
-
-              {/* Lower 2x2 architectural metric cells */}
-              <div className="grid grid-cols-2">
-                <div className="border-r border-b border-slate-800/95 p-5">
-                  <p className="font-display text-4xl font-bold tracking-tight text-white">
-                    8.15
-                  </p>
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-400">
-                    CGPA out of 10
-                  </p>
-                </div>
-
-                <div className="border-b border-slate-800/95 p-5">
-                  <p className="font-display text-4xl font-bold tracking-tight text-white">
-                    94
-                  </p>
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-400">
-                    Solo commits on SARVAM-X
-                  </p>
-                </div>
-
-                <div className="border-r border-slate-800/95 p-5">
-                  <p className="font-display text-4xl font-bold tracking-tight text-white">
-                    4
-                  </p>
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-400">
-                    Live projects deployed
-                  </p>
-                </div>
-
-                <div className="p-5">
-                  <p className="font-display text-4xl font-bold tracking-tight text-white">
-                    98<span className="text-2xl text-cyan-300">%</span>
-                  </p>
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-400">
-                    Oracle AI Foundations
-                  </p>
-                </div>
+            ) : (
+              <div className="relative aspect-[1/0.88] w-full overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/meet-cutout.webp"
+                  alt="Meet Ukani"
+                  onError={() => setImgFailed(true)}
+                  className="h-full w-full object-contain object-bottom"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent"
+                />
               </div>
-            </div>
-          </motion.aside>
+            )}
+          </motion.div>
+
+          {/* Tagline */}
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-3 max-w-xl text-lg font-medium leading-snug text-[#F5EAD6] sm:text-xl lg:mt-8 lg:text-2xl"
+          >
+            I build AI products that actually ship.
+          </motion.p>
+
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-2 font-mono text-xs tracking-wide text-[#B8A98F] sm:text-sm"
+          >
+            Data Science • AI Builder, Bengaluru, India
+          </motion.p>
+
+          {/* Two pill buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.54, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:gap-3 lg:mt-9"
+          >
+            <a
+              href="#work"
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#F97316] px-8 py-3 text-sm font-bold text-[#050505] transition hover:bg-[#fb923c] sm:w-auto"
+            >
+              View work
+            </a>
+
+            {SITE_CONFIG.resumePath ? (
+              <a
+                href={SITE_CONFIG.resumePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#F5EAD6]/70 bg-transparent px-8 py-3 text-sm font-semibold text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316] sm:w-auto"
+              >
+                Resume
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={onResumeClick}
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#F5EAD6]/70 bg-transparent px-8 py-3 text-sm font-semibold text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316] sm:w-auto"
+              >
+                Resume
+              </button>
+            )}
+          </motion.div>
         </div>
+
+        {/* RIGHT: Desktop cutout portrait with soft fades & subtle parallax */}
+        <motion.div
+          style={{ y: photoY }}
+          initial={{ opacity: 0, scale: 0.965 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.95, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none relative z-10 hidden lg:flex lg:w-[56%] lg:-ml-[10%] lg:items-end lg:justify-end"
+        >
+          {imgFailed ? (
+            <div
+              role="img"
+              aria-label="Meet Ukani"
+              className="flex h-[560px] w-full max-w-[560px] items-center justify-center rounded-2xl bg-[#111111] font-condensed text-9xl text-[#F5EAD6]"
+            >
+              MU
+            </div>
+          ) : (
+            <div className="relative h-[590px] w-full max-w-[650px] xl:h-[630px] xl:max-w-[700px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/meet-cutout.webp"
+                alt="Meet Ukani"
+                onError={() => setImgFailed(true)}
+                className="h-full w-full object-contain object-bottom"
+              />
+              {/* Soft seamless dissolve into pure #050505 at bottom and edges */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#050505] to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-[#050505] to-transparent"
+              />
+            </div>
+          )}
+        </motion.div>
       </div>
     </section>
   );

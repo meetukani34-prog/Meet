@@ -4,7 +4,6 @@ import { useState } from "react";
 import { MotionConfig, AnimatePresence, motion } from "framer-motion";
 import { Sparkles, FileText, X } from "lucide-react";
 import { ScrollEpochBar } from "./ScrollEpochBar";
-import { CursorGlow } from "./CursorGlow";
 import { Nav } from "./Nav";
 import { HeroModelCard } from "./HeroModelCard";
 import { ProofStrip } from "./ProofStrip";
@@ -33,16 +32,12 @@ export function PortfolioClient() {
   };
 
   const handleEasterEgg = () => {
-    showToast(
-      "Achievement Unlocked",
-      "You found the secret run.",
-      "spark"
-    );
+    showToast("Achievement Unlocked", "You found the secret run.", "spark");
   };
 
   const handleResumePlaceholder = () => {
     showToast(
-      "Résumé Slot Ready",
+      "Resume Slot Ready",
       "Drop your PDF into public/resume/ and set resumePath in src/content.ts.",
       "file"
     );
@@ -51,9 +46,8 @@ export function PortfolioClient() {
   return (
     <MotionConfig reducedMotion="user">
       <ScrollEpochBar />
-      <CursorGlow />
 
-      <div className="relative z-20 flex min-h-screen flex-col pb-12 md:pb-11">
+      <div className="relative flex min-h-screen flex-col bg-[#050505] pb-14 md:pb-11">
         <Nav
           onLogoEasterEgg={handleEasterEgg}
           onResumeClick={handleResumePlaceholder}
@@ -95,9 +89,9 @@ export function PortfolioClient() {
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-20 right-4 left-4 z-[70] mx-auto flex max-w-sm items-start gap-3 border border-amber-400/50 bg-[#101722]/95 p-4 shadow-2xl backdrop-blur-xl sm:left-auto sm:bottom-14 sm:right-6"
+            className="fixed bottom-20 right-4 left-4 z-[70] mx-auto flex max-w-sm items-start gap-3 rounded-2xl border border-[#F97316]/55 bg-[#111111] p-4 shadow-2xl sm:left-auto sm:bottom-14 sm:right-6"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-amber-400/40 bg-amber-400/15 text-amber-300">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#F97316]/45 bg-[#F97316]/15 text-[#F97316]">
               {toast.icon === "spark" ? (
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               ) : (
@@ -105,10 +99,10 @@ export function PortfolioClient() {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-xs font-bold text-amber-300">
+              <p className="font-mono text-xs font-bold text-[#F97316]">
                 {toast.title}
               </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-200">
+              <p className="mt-0.5 text-xs leading-relaxed text-[#F5EAD6]">
                 {toast.message}
               </p>
             </div>
@@ -116,7 +110,7 @@ export function PortfolioClient() {
               type="button"
               aria-label="Dismiss notification"
               onClick={() => setToast(null)}
-              className="p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="rounded-lg p-1 text-[#B8A98F] hover:bg-[#1a1814] hover:text-[#F5EAD6]"
             >
               <X className="h-4 w-4" />
             </button>

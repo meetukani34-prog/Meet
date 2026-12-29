@@ -36,7 +36,7 @@ function MiniSparkline({ points, flagship }: { points: number[]; flagship?: bool
     >
       <polyline
         fill="none"
-        stroke={flagship ? "#22d3ee" : "#a3e635"}
+        stroke={flagship ? "#F97316" : "#B8A98F"}
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -65,28 +65,28 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
     <motion.article
       layout
       initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: dimmed ? 0.38 : 1, y: 0 }}
+      animate={{ opacity: dimmed ? 0.35 : 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.3 }}
       onMouseMove={onMouseMove}
       onMouseLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
       className={`group relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-300 sm:p-6 ${
         project.flagship
-          ? "border-cyan-400/45 bg-gradient-to-br from-[#0f1924] via-[#0f151f] to-[#0d1820]"
-          : "border-slate-800 bg-[#0f151f]"
+          ? "border-[#F97316]/50 bg-[#111111]"
+          : "border-[#26221c] bg-[#111111]"
       } ${
         highlighted
-          ? "ring-2 ring-lime-400/80 border-lime-400/60 shadow-[0_0_32px_-8px_rgba(163,230,53,0.45)]"
-          : "hover:border-cyan-400/50"
+          ? "ring-2 ring-[#F97316] border-[#F97316]"
+          : "hover:border-[#F97316]/55"
       }`}
     >
-      {/* Spotlight radial */}
+      {/* Subtle warm spotlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
           opacity: spotlight.active ? 1 : 0,
-          background: `radial-gradient(360px circle at ${spotlight.x}% ${spotlight.y}%, rgba(34,211,238,0.12), transparent 65%)`,
+          background: `radial-gradient(360px circle at ${spotlight.x}% ${spotlight.y}%, rgba(249,115,22,0.08), transparent 65%)`,
         }}
       />
 
@@ -94,27 +94,27 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
         {/* Top metadata row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[11px] font-bold text-cyan-300">
+            <span className="rounded-md border border-[#2f2922] bg-[#0a0a0a] px-2 py-1 font-mono text-[11px] font-bold text-[#F97316]">
               {project.runId}
             </span>
 
             {project.flagship && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/40 bg-amber-400/12 px-2 py-1 font-mono text-[10px] font-semibold text-amber-300">
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#F97316]/40 bg-[#F97316]/12 px-2 py-1 font-mono text-[10px] font-semibold text-[#F97316]">
                 <Star className="h-3 w-3" aria-hidden="true" />
                 FLAGSHIP
               </span>
             )}
 
             {isTeam && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/40 bg-amber-400/12 px-2 py-1 font-mono text-[10px] font-semibold text-amber-200">
-                <Users className="h-3 w-3" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#F5EAD6]/30 bg-[#1a1814] px-2 py-1 font-mono text-[10px] font-semibold text-[#F5EAD6]">
+                <Users className="h-3 w-3 text-[#F97316]" aria-hidden="true" />
                 TEAM PROJECT · SIH
               </span>
             )}
 
             {isSolo && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-cyan-400/40 bg-cyan-400/12 px-2 py-1 font-mono text-[10px] font-semibold text-cyan-200">
-                <UserCheck className="h-3 w-3" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#F5EAD6]/25 bg-[#1a1814] px-2 py-1 font-mono text-[10px] font-semibold text-[#F5EAD6]">
+                <UserCheck className="h-3 w-3 text-[#F97316]" aria-hidden="true" />
                 SOLO BUILD · 94 COMMITS
               </span>
             )}
@@ -125,30 +125,30 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
 
         {/* Title & subtitle */}
         <div className="mt-4">
-          <h3 className="font-display text-2xl font-bold tracking-tight text-white">
+          <h3 className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6]">
             {project.title}
           </h3>
-          <p className="mt-1 font-mono text-xs text-slate-300">
+          <p className="mt-1 font-mono text-xs text-[#B8A98F]">
             {project.subtitle}
           </p>
         </div>
 
         {/* Problem -> Build -> Result summary */}
         <div className="mt-4 space-y-2.5 text-sm leading-relaxed">
-          <p className="text-slate-300">
-            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+          <p className="text-[#B8A98F]">
+            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F97316]">
               Problem:
             </span>
             {project.problem}
           </p>
-          <p className="text-slate-200">
-            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+          <p className="text-[#F5EAD6]/90">
+            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F5EAD6]">
               Build:
             </span>
             {project.build}
           </p>
-          <p className="text-slate-200">
-            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-lime-300">
+          <p className="text-[#F5EAD6]/90">
+            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B8A98F]">
               Result:
             </span>
             {project.result}
@@ -165,27 +165,27 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
               transition={{ duration: 0.25 }}
               className="overflow-hidden"
             >
-              <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="mt-4 rounded-xl border border-[#26221c] bg-[#0a0a0a] p-4">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B8A98F]">
                   Experiment Run Telemetry
                 </p>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {project.metrics.map((m) => (
                     <div
                       key={m.label}
-                      className="rounded-lg border border-slate-800/80 bg-slate-900/60 px-2.5 py-2"
+                      className="rounded-lg border border-[#26221c] bg-[#111111] px-2.5 py-2"
                     >
-                      <p className="font-mono text-xs font-bold text-white">
+                      <p className="font-mono text-xs font-bold text-[#F5EAD6]">
                         {m.value}
                       </p>
-                      <p className="font-mono text-[10px] text-slate-400">
+                      <p className="font-mono text-[10px] text-[#B8A98F]">
                         {m.label}
                       </p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 font-mono text-[11px] text-slate-300">
-                  <span className="text-slate-400">ownership: </span>
+                <p className="mt-3 font-mono text-[11px] text-[#F5EAD6]/85">
+                  <span className="text-[#B8A98F]">ownership: </span>
                   {project.ownershipNote}
                 </p>
               </div>
@@ -198,7 +198,7 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
           {project.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-md border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] text-slate-200"
+              className="rounded-md border border-[#2a251e] bg-[#0a0a0a] px-2.5 py-1 font-mono text-[11px] text-[#F5EAD6]/90"
             >
               {tag}
             </span>
@@ -211,7 +211,7 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-cyan-400 px-4 py-2 font-mono text-xs font-bold text-slate-950 transition hover:bg-cyan-300"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#F97316] px-5 py-2 font-mono text-xs font-bold text-[#050505] transition hover:bg-[#fb923c]"
           >
             <span>Live Demo</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -221,7 +221,7 @@ export function ProjectCard({ project, highlighted = false, dimmed = false }: Pr
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-3.5 py-2 font-mono text-xs text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-200"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#3a332a] bg-transparent px-4 py-2 font-mono text-xs text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316]"
           >
             <span>{expanded ? "Hide Details" : "How it's scoped"}</span>
             {expanded ? (

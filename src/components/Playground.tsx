@@ -11,18 +11,18 @@ export function Playground() {
   return (
     <section
       id="lab"
-      className="scroll-mt-20 border-b border-slate-800/80 bg-[#0a0e14] py-16 sm:py-24"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-lime-300">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
               02 // OPTIONAL PLAYGROUND
             </p>
-            <h2 className="mt-2 font-display text-[clamp(2rem,4.5vw,3.1rem)] font-bold tracking-tight text-white">
+            <h2 className="mt-2 font-display text-[clamp(2rem,4.5vw,3.1rem)] font-bold tracking-tight text-[#F5EAD6]">
               The Model Lab
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm text-[#B8A98F] sm:text-base">
               Optional — everything here is also in plain text on this page.
               Poke around the local lookup terminal or the interactive 3-NN toy.
             </p>
@@ -31,7 +31,7 @@ export function Playground() {
           {/* Escape hatch — always visible */}
           <a
             href="/read"
-            className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-2 font-mono text-xs font-semibold text-slate-100 transition hover:border-cyan-400/60 hover:text-cyan-200"
+            className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-[#F5EAD6]/40 bg-transparent px-5 py-2 font-mono text-xs font-semibold text-[#F5EAD6] transition hover:border-[#F97316] hover:text-[#F97316]"
           >
             <span>Read it as a page</span>
             <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -43,10 +43,10 @@ export function Playground() {
           <button
             type="button"
             onClick={() => setTab("terminal")}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 font-mono text-xs font-semibold transition ${
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 font-mono text-xs font-semibold transition ${
               tab === "terminal"
-                ? "bg-cyan-400 text-slate-950"
-                : "border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-cyan-400/50 hover:text-white"
+                ? "bg-[#F97316] text-[#050505]"
+                : "border border-[#2a251e] bg-[#111111] text-[#B8A98F] hover:border-[#F97316]/60 hover:text-[#F5EAD6]"
             }`}
           >
             <Terminal className="h-4 w-4" aria-hidden="true" />
@@ -56,10 +56,10 @@ export function Playground() {
           <button
             type="button"
             onClick={() => setTab("minilab")}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 font-mono text-xs font-semibold transition ${
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 font-mono text-xs font-semibold transition ${
               tab === "minilab"
-                ? "bg-lime-400 text-slate-950"
-                : "border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-lime-400/50 hover:text-white"
+                ? "bg-[#F97316] text-[#050505]"
+                : "border border-[#2a251e] bg-[#111111] text-[#B8A98F] hover:border-[#F97316]/60 hover:text-[#F5EAD6]"
             }`}
           >
             <ScatterChart className="h-4 w-4" aria-hidden="true" />

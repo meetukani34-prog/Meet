@@ -22,48 +22,48 @@ export const metadata: Metadata = {
 
 export default function ReadPage() {
   return (
-    <main className="min-h-screen bg-[#080c12] text-slate-100">
+    <main className="min-h-screen bg-[#050505] text-[#F5EAD6]">
       <div className="mx-auto max-w-[680px] px-5 py-12 sm:py-16">
         <Link
           href="/"
-          className="inline-block text-sm font-medium text-cyan-400 underline decoration-cyan-400/70 underline-offset-4 transition hover:text-cyan-300"
+          className="inline-block text-sm font-medium text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 transition hover:text-[#F5EAD6]"
         >
           Back to the Model Lab
         </Link>
 
         {/* Header */}
-        <header className="mt-8 pb-10 border-b border-slate-800/90">
-          <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <header className="mt-8 border-b border-[#221e19] pb-10">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-[#F5EAD6] sm:text-5xl">
             {SITE_CONFIG.name}
           </h1>
-          <p className="mt-2.5 text-base text-slate-200">{HERO.splitLine}</p>
+          <p className="mt-2.5 text-base text-[#B8A98F]">{HERO.splitLine}</p>
 
-          <p className="mt-5 text-[15px] leading-relaxed text-slate-200">
+          <p className="mt-5 text-[15px] leading-relaxed text-[#F5EAD6]/90">
             {HERO.subheadline}
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-1 text-[15px]">
             <a
               href={`mailto:${SITE_CONFIG.email}`}
-              className="text-cyan-400 underline decoration-cyan-400/70 underline-offset-4 hover:text-cyan-300"
+              className="text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 hover:text-[#F5EAD6]"
             >
               {SITE_CONFIG.email}
             </a>
-            <span className="text-slate-400">,&nbsp;</span>
+            <span className="text-[#B8A98F]">,&nbsp;</span>
             <a
               href={SITE_CONFIG.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-100 underline decoration-slate-500 underline-offset-4 hover:text-white"
+              className="text-[#F5EAD6] underline decoration-[#B8A98F]/60 underline-offset-4 hover:text-[#F97316]"
             >
               GitHub
             </a>
-            <span className="text-slate-400">,&nbsp;</span>
+            <span className="text-[#B8A98F]">,&nbsp;</span>
             <a
               href={SITE_CONFIG.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-cyan-400 underline decoration-cyan-400/70 underline-offset-4 hover:text-cyan-300"
+              className="text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 hover:text-[#F5EAD6]"
             >
               LinkedIn
             </a>
@@ -73,55 +73,53 @@ export default function ReadPage() {
         </header>
 
         {/* At a glance */}
-        <section className="py-10 border-b border-slate-800/90">
-          <h2 className="font-display text-2xl font-bold text-white">
+        <section className="border-b border-[#221e19] py-10">
+          <h2 className="font-display text-2xl font-bold text-[#F5EAD6]">
             At a glance
           </h2>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-[15px] text-slate-200">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-[15px] text-[#B8A98F]">
             <li>
-              CGPA out of 10: <strong className="text-white">8.15</strong>
+              CGPA out of 10: <strong className="text-[#F5EAD6]">8.15</strong>
             </li>
             <li>
               Solo commits on SARVAM-X:{" "}
-              <strong className="text-white">94</strong>
+              <strong className="text-[#F5EAD6]">94</strong>
             </li>
             <li>
-              Live projects: <strong className="text-white">4</strong>
+              Live projects: <strong className="text-[#F5EAD6]">4</strong>
             </li>
             <li>
               Certifications:{" "}
-              <strong className="text-white">{CERTIFICATIONS.length}</strong>
+              <strong className="text-[#F5EAD6]">{CERTIFICATIONS.length}</strong>
             </li>
           </ul>
         </section>
 
         {/* Projects */}
-        <section className="py-10 border-b border-slate-800/90">
-          <h2 className="font-display text-2xl font-bold text-white">
+        <section className="border-b border-[#221e19] py-10">
+          <h2 className="font-display text-2xl font-bold text-[#F5EAD6]">
             Projects
           </h2>
 
           <div className="mt-6 space-y-8">
-            {/* NEXUS */}
             <article>
-              <h3 className="text-[17px] font-bold text-white">
+              <h3 className="text-[17px] font-bold text-[#F5EAD6]">
                 NEXUS (co-developed)
               </h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-slate-200">
+              <p className="mt-2 text-[15px] leading-relaxed text-[#F5EAD6]/90">
                 {NEXUS_SPOTLIGHT.copy}
               </p>
-              <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
+              <p className="mt-2 text-[15px] leading-relaxed text-[#B8A98F]">
                 Features: {NEXUS_SPOTLIGHT.chips.slice(0, 4).join(", ")}.
               </p>
             </article>
 
-            {/* All Experiment Runs */}
             {PROJECTS.map((project) => (
               <article key={project.id}>
-                <h3 className="text-[17px] font-bold text-white">
+                <h3 className="text-[17px] font-bold text-[#F5EAD6]">
                   {project.title}
                 </h3>
-                <p className="mt-0.5 text-[15px] text-slate-300">
+                <p className="mt-0.5 text-[15px] text-[#B8A98F]">
                   {project.subtitle}
                   {project.id === "sarvam-x"
                     ? " (Solo build · 94 commits)"
@@ -129,22 +127,22 @@ export default function ReadPage() {
                     ? " (Team project · Smart India Hackathon)"
                     : ""}
                 </p>
-                <p className="mt-2 text-[15px] leading-relaxed text-slate-200">
-                  <strong className="text-white">Problem:</strong>{" "}
+                <p className="mt-2 text-[15px] leading-relaxed text-[#F5EAD6]/90">
+                  <strong className="text-[#F5EAD6]">Problem:</strong>{" "}
                   {project.problem}
                 </p>
-                <p className="mt-1 text-[15px] leading-relaxed text-slate-200">
-                  <strong className="text-white">Build:</strong> {project.build}
+                <p className="mt-1 text-[15px] leading-relaxed text-[#F5EAD6]/90">
+                  <strong className="text-[#F5EAD6]">Build:</strong> {project.build}
                 </p>
-                <p className="mt-1 text-[15px] leading-relaxed text-slate-200">
-                  <strong className="text-white">Result:</strong>{" "}
+                <p className="mt-1 text-[15px] leading-relaxed text-[#F5EAD6]/90">
+                  <strong className="text-[#F5EAD6]">Result:</strong>{" "}
                   {project.result}
                 </p>
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1.5 inline-block text-[15px] text-cyan-400 underline decoration-cyan-400/70 underline-offset-4 hover:text-cyan-300"
+                  className="mt-1.5 inline-block text-[15px] text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 hover:text-[#F5EAD6]"
                 >
                   {project.liveUrl}
                 </a>
@@ -154,17 +152,17 @@ export default function ReadPage() {
         </section>
 
         {/* Leadership */}
-        <section className="py-10 border-b border-slate-800/90">
-          <h2 className="font-display text-2xl font-bold text-white">
+        <section className="border-b border-[#221e19] py-10">
+          <h2 className="font-display text-2xl font-bold text-[#F5EAD6]">
             Leadership
           </h2>
           <div className="mt-5 space-y-6">
             {LEADERSHIP.map((item) => (
               <article key={item.role}>
-                <h3 className="text-[16px] font-bold text-white">
+                <h3 className="text-[16px] font-bold text-[#F5EAD6]">
                   {item.role}, {item.period}
                 </h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-slate-200">
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[#B8A98F]">
                   {item.description}
                 </p>
               </article>
@@ -173,14 +171,14 @@ export default function ReadPage() {
         </section>
 
         {/* Achievements */}
-        <section className="py-10 border-b border-slate-800/90">
-          <h2 className="font-display text-2xl font-bold text-white">
+        <section className="border-b border-[#221e19] py-10">
+          <h2 className="font-display text-2xl font-bold text-[#F5EAD6]">
             Achievements
           </h2>
-          <ul className="mt-4 list-disc space-y-3 pl-5 text-[15px] leading-relaxed text-slate-200">
+          <ul className="mt-4 list-disc space-y-3 pl-5 text-[15px] leading-relaxed text-[#B8A98F]">
             {ACHIEVEMENTS.map((a) => (
               <li key={a.title}>
-                <strong className="text-white">
+                <strong className="text-[#F5EAD6]">
                   {a.rank === "★" ? "Featured" : a.rank}: {a.title}.
                 </strong>{" "}
                 {a.detail}
@@ -190,11 +188,11 @@ export default function ReadPage() {
         </section>
 
         {/* Certifications */}
-        <section className="py-10 border-b border-slate-800/90">
-          <h2 className="font-display text-2xl font-bold text-white">
+        <section className="border-b border-[#221e19] py-10">
+          <h2 className="font-display text-2xl font-bold text-[#F5EAD6]">
             Certifications
           </h2>
-          <ul className="mt-4 list-disc space-y-2.5 pl-5 text-[15px] leading-relaxed text-slate-200">
+          <ul className="mt-4 list-disc space-y-2.5 pl-5 text-[15px] leading-relaxed text-[#B8A98F]">
             {CERTIFICATIONS.map((cert) => (
               <li key={cert.name}>
                 {cert.name}, {cert.issuer}
@@ -205,12 +203,12 @@ export default function ReadPage() {
         </section>
 
         {/* Skills */}
-        <section className="py-10 border-b border-slate-800/90">
-          <h2 className="font-display text-2xl font-bold text-white">Skills</h2>
-          <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-slate-200">
+        <section className="border-b border-[#221e19] py-10">
+          <h2 className="font-display text-2xl font-bold text-[#F5EAD6]">Skills</h2>
+          <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-[#B8A98F]">
             {SKILL_GROUPS.map((group) => (
               <p key={group.id}>
-                <strong className="text-white">{group.id}:</strong>{" "}
+                <strong className="text-[#F5EAD6]">{group.id}:</strong>{" "}
                 {group.skills
                   .map((s) => (s.note ? `${s.name} (${s.note})` : s.name))
                   .join(", ")}
@@ -220,24 +218,24 @@ export default function ReadPage() {
         </section>
 
         {/* About */}
-        <section className="py-10 border-b border-slate-800/90">
-          <h2 className="font-display text-2xl font-bold text-white">About</h2>
-          <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-slate-200">
+        <section className="border-b border-[#221e19] py-10">
+          <h2 className="font-display text-2xl font-bold text-[#F5EAD6]">About</h2>
+          <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-[#F5EAD6]/90">
             {ABOUT.paragraphs.map((p, idx) => (
               <p key={idx}>{p}</p>
             ))}
-            <p>How I build: Define, Build, Ship, Learn, repeat.</p>
+            <p className="text-[#B8A98F]">How I build: Define, Build, Ship, Learn, repeat.</p>
           </div>
         </section>
 
         {/* Education */}
         <section className="py-10">
-          <h2 className="font-display text-2xl font-bold text-white">
+          <h2 className="font-display text-2xl font-bold text-[#F5EAD6]">
             Education
           </h2>
-          <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-slate-200">
+          <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-[#F5EAD6]/90">
             <p>
-              <strong className="text-white">{EDUCATION.institution}.</strong>{" "}
+              <strong className="text-[#F5EAD6]">{EDUCATION.institution}.</strong>{" "}
               {EDUCATION.degree}. CGPA {EDUCATION.cgpa}.
             </p>
             <p>
@@ -256,10 +254,10 @@ export default function ReadPage() {
           </div>
         </section>
 
-        <footer className="mt-6 border-t border-slate-800/90 pt-6">
+        <footer className="mt-6 border-t border-[#221e19] pt-6">
           <Link
             href="/"
-            className="text-sm font-medium text-cyan-400 underline decoration-cyan-400/70 underline-offset-4 hover:text-cyan-300"
+            className="text-sm font-medium text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 hover:text-[#F5EAD6]"
           >
             Back to the Model Lab
           </Link>

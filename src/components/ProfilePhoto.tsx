@@ -22,7 +22,7 @@ export function ProfilePhoto({
       <div
         role="img"
         aria-label={alt}
-        className={`flex items-center justify-center bg-[#0d1420] font-display font-bold tracking-tight text-cyan-300 ${className}`}
+        className={`flex items-center justify-center bg-[#111111] font-condensed tracking-tight text-[#F5EAD6] ${className}`}
       >
         <span className={fallbackTextClassName}>MU</span>
       </div>
@@ -35,7 +35,7 @@ export function ProfilePhoto({
       src={src}
       alt={alt}
       onError={() => setFailed(true)}
-      className={`object-cover object-top transition-[filter] duration-300 md:grayscale-[35%] md:hover:grayscale-0 ${className}`}
+      className={`object-cover object-top transition-[filter] duration-300 md:grayscale-[30%] md:hover:grayscale-0 ${className}`}
     />
   );
 }

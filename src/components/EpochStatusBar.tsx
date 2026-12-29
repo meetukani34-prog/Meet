@@ -35,26 +35,26 @@ export function EpochStatusBar({ onResumeClick }: EpochStatusBarProps) {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-800/90 bg-[#080c12]/95 backdrop-blur-xl">
+    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#221e19] bg-[#050505]/95 backdrop-blur-md">
       {/* Desktop status bar */}
-      <div className="mx-auto hidden h-11 max-w-[1440px] items-center justify-between px-6 font-mono text-xs md:flex lg:px-8">
-        <div className="flex items-center gap-2.5 text-slate-300">
-          <span className="h-2 w-2 rounded-full bg-lime-400" aria-hidden="true" />
+      <div className="mx-auto hidden h-11 max-w-[1440px] items-center justify-between px-8 font-mono text-xs md:flex lg:px-12">
+        <div className="flex items-center gap-2.5 text-[#B8A98F]">
+          <span className="h-2 w-2 rounded-full bg-[#F97316]" aria-hidden="true" />
           <span>
             epoch{" "}
-            <strong className="font-semibold text-white">{epoch}</strong>/100
+            <strong className="font-semibold text-[#F5EAD6]">{epoch}</strong>/100
           </span>
         </div>
 
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-2 text-slate-300 transition hover:text-cyan-300"
+          className="inline-flex items-center gap-2 text-[#B8A98F] transition hover:text-[#F97316]"
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-lime-400" aria-hidden="true" />
-              <span className="text-lime-300">Copied {SITE_CONFIG.email}</span>
+              <Check className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+              <span className="text-[#F5EAD6]">Copied {SITE_CONFIG.email}</span>
             </>
           ) : (
             <>
@@ -72,9 +72,9 @@ export function EpochStatusBar({ onResumeClick }: EpochStatusBarProps) {
       >
         <a
           href="#work"
-          className="flex min-h-[44px] items-center justify-center gap-1.5 border border-slate-700/80 bg-slate-900/90 font-mono text-xs font-semibold text-slate-100"
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#2f2922] bg-[#111111] font-mono text-xs font-semibold text-[#F5EAD6]"
         >
-          <Rocket className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+          <Rocket className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
           <span>Demos</span>
         </a>
 
@@ -83,27 +83,27 @@ export function EpochStatusBar({ onResumeClick }: EpochStatusBarProps) {
             href={SITE_CONFIG.resumePath}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-[44px] items-center justify-center gap-1.5 bg-white font-mono text-xs font-bold text-slate-950"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] font-mono text-xs font-bold text-[#050505]"
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Résumé</span>
+            <span>Resume</span>
           </a>
         ) : (
           <button
             type="button"
             onClick={onResumeClick}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 bg-white font-mono text-xs font-bold text-slate-950"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] font-mono text-xs font-bold text-[#050505]"
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Résumé</span>
+            <span>Resume</span>
           </button>
         )}
 
         <a
           href="#contact"
-          className="flex min-h-[44px] items-center justify-center gap-1.5 border border-slate-700/80 bg-slate-900/90 font-mono text-xs font-semibold text-slate-100"
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#2f2922] bg-[#111111] font-mono text-xs font-semibold text-[#F5EAD6]"
         >
-          <Mail className="h-3.5 w-3.5 text-lime-300" aria-hidden="true" />
+          <Mail className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
           <span>Contact</span>
         </a>
       </nav>

@@ -279,7 +279,7 @@ export const ACHIEVEMENTS = [
     title: "Sunstone & Rathinam Recognition",
     detail:
       "Featured in 'Celebrating Student Success' for co-developing the NEXUS examination platform.",
-    accent: "cyan",
+    accent: "orange",
   },
 ];
 

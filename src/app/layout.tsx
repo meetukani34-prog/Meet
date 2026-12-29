@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Inter, Space_Grotesk, JetBrains_Mono, Anton } from "next/font/google";
 import "./globals.css";
 import { SITE_CONFIG } from "@/content";
 
@@ -17,6 +17,13 @@ const spaceGrotesk = Space_Grotesk({
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const anton = Anton({
+  variable: "--font-anton",
+  weight: "400",
   subsets: ["latin"],
   display: "swap",
 });
@@ -42,7 +49,7 @@ export const metadata: Metadata = {
     description: SITE_CONFIG.siteDescription,
     type: "website",
     locale: "en_IN",
-    siteName: "Meet Ukani — MODEL LAB",
+    siteName: "Meet Ukani",
     images: [
       {
         url: "/Meet.jpeg",
@@ -59,7 +66,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0e14",
+  themeColor: "#050505",
   width: "device-width",
   initialScale: 1,
 };
@@ -92,12 +99,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${anton.variable}`}
     >
-      <body className="min-h-screen bg-[#0a0e14] text-slate-100 antialiased">
+      <body className="min-h-screen bg-[#050505] text-[#F5EAD6] antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-cyan-400 focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:font-semibold focus:text-slate-950"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-[#F97316] focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:font-semibold focus:text-[#050505]"
         >
           Skip to main content
         </a>

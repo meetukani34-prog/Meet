@@ -14,10 +14,9 @@ const NAV_LINKS = [
   { href: "#lab", label: "Lab" },
   { href: "#achievements", label: "Achievements" },
   { href: "#about", label: "About" },
-  { href: "#contact", label: "Contact" },
 ];
 
-export function Nav({ onLogoEasterEgg, onResumeClick }: NavProps) {
+export function Nav({ onLogoEasterEgg }: NavProps) {
   const [active, setActive] = useState("#work");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -26,7 +25,7 @@ export function Nav({ onLogoEasterEgg, onResumeClick }: NavProps) {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 16);
+      setScrolled(window.scrollY > 24);
       const scrollPos = window.scrollY + 140;
       for (const link of [...NAV_LINKS].reverse()) {
         const el = document.querySelector(link.href);
@@ -56,38 +55,37 @@ export function Nav({ onLogoEasterEgg, onResumeClick }: NavProps) {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full border-b transition-colors duration-200 ${
+      className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
         scrolled
-          ? "border-slate-800/90 bg-[#080c12]/92 backdrop-blur-xl"
-          : "border-slate-800/60 bg-[#080c12]/80 backdrop-blur-md"
+          ? "border-b border-[#221e19] bg-[#050505]/95 backdrop-blur-md"
+          : "border-b border-transparent bg-[#050505]"
       }`}
     >
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12"
       >
-        {/* Left: Bold MODEL LAB mark */}
+        {/* Left: small cream text "Meet Ukani" */}
         <button
           type="button"
           onClick={handleLogoClick}
-          title="Meet Ukani — MODEL LAB"
-          className="font-display text-sm font-black tracking-[0.06em] text-white transition hover:text-cyan-300 sm:text-[15px]"
+          className="whitespace-nowrap text-sm font-medium tracking-wide text-[#F5EAD6] transition hover:text-[#F97316]"
         >
-          MODEL <span className="text-white">LAB</span>
+          {SITE_CONFIG.name}
         </button>
 
-        {/* Center: Clean editorial links */}
-        <ul className="hidden items-center gap-6 md:flex">
+        {/* Center: Work, Lab, Achievements, About in muted cream */}
+        <ul className="hidden items-center gap-7 md:flex">
           {NAV_LINKS.map((link) => {
             const isActive = active === link.href;
             return (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className={`text-sm font-medium transition ${
+                  className={`text-sm transition ${
                     isActive
-                      ? "text-white"
-                      : "text-slate-300 hover:text-white"
+                      ? "text-[#F5EAD6]"
+                      : "text-[#B8A98F] hover:text-[#F5EAD6]"
                   }`}
                 >
                   {link.label}
@@ -97,51 +95,29 @@ export function Nav({ onLogoEasterEgg, onResumeClick }: NavProps) {
           })}
         </ul>
 
-        {/* Right: Status dot + escape hatch + sharp white Résumé button */}
-        <div className="flex items-center gap-4">
-          <a
-            href="#contact"
-            className="hidden items-center gap-2 text-xs font-medium text-slate-200 transition hover:text-white lg:inline-flex"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-lime-400" />
+        {/* Right: Open to internships + orange Contact link */}
+        <div className="flex items-center gap-5">
+          <span className="hidden items-center gap-2 text-xs text-[#B8A98F] lg:inline-flex">
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F97316] opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F97316]" />
             </span>
             {SITE_CONFIG.statusText}
-          </a>
+          </span>
 
           <a
-            href="/read"
-            className="hidden text-xs font-medium text-slate-200 underline decoration-slate-500 underline-offset-4 transition hover:text-cyan-300 hover:decoration-cyan-400 xl:inline-flex"
+            href="#contact"
+            className="hidden text-sm font-semibold text-[#F97316] transition hover:text-[#F5EAD6] md:inline-flex"
           >
-            Read it as a page
+            Contact
           </a>
-
-          {SITE_CONFIG.resumePath ? (
-            <a
-              href={SITE_CONFIG.resumePath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center bg-white px-5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-300"
-            >
-              Résumé
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={onResumeClick}
-              className="inline-flex h-10 items-center justify-center bg-white px-5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-300"
-            >
-              Résumé
-            </button>
-          )}
 
           <button
             type="button"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center border border-slate-700 bg-slate-900/70 text-slate-100 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#2a251f] bg-[#111111] text-[#F5EAD6] md:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -150,9 +126,9 @@ export function Nav({ onLogoEasterEgg, onResumeClick }: NavProps) {
 
       {/* Mobile menu drawer */}
       {menuOpen && (
-        <div className="border-t border-slate-800/90 bg-[#080c12]/98 px-4 py-4 backdrop-blur-xl md:hidden">
-          <div className="mb-3 flex items-center gap-2 border border-lime-400/25 bg-lime-400/10 px-3 py-2 font-mono text-xs text-lime-300">
-            <span className="h-2 w-2 rounded-full bg-lime-400" />
+        <div className="border-t border-[#221e19] bg-[#050505] px-5 py-4 md:hidden">
+          <div className="mb-3 flex items-center gap-2 rounded-full border border-[#2a251f] bg-[#111111] px-3.5 py-2 text-xs text-[#B8A98F]">
+            <span className="h-2 w-2 rounded-full bg-[#F97316]" aria-hidden="true" />
             {SITE_CONFIG.statusText}
           </div>
           <ul className="space-y-1">
@@ -161,12 +137,21 @@ export function Nav({ onLogoEasterEgg, onResumeClick }: NavProps) {
                 <a
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[44px] items-center px-3 text-sm font-medium text-slate-200 transition hover:bg-slate-900 hover:text-cyan-300"
+                  className="flex min-h-[44px] items-center rounded-lg px-2 text-base font-medium text-[#B8A98F] transition hover:bg-[#111111] hover:text-[#F5EAD6]"
                 >
                   {link.label}
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href="#contact"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-[44px] items-center rounded-lg px-2 text-base font-semibold text-[#F97316] transition hover:bg-[#111111]"
+              >
+                Contact
+              </a>
+            </li>
           </ul>
         </div>
       )}
