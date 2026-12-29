@@ -75,7 +75,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
         </button>
 
         {/* Center: Work, Lab, Achievements, About in muted cream */}
-        <ul className="hidden items-center gap-7 md:flex">
+        <ul className="hidden items-center gap-4 md:flex lg:gap-7">
           {NAV_LINKS.map((link) => {
             const isActive = active === link.href;
             return (
@@ -96,7 +96,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
         </ul>
 
         {/* Right: Open to internships + Read it as a page + orange Contact link */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-3 lg:gap-5">
           <span className="hidden items-center gap-2 text-xs text-[#B8A98F] lg:inline-flex">
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F97316] opacity-60" />

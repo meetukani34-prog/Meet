@@ -193,14 +193,14 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
         <span className="font-semibold text-[#F97316]">{nearestSkill}</span>
       </p>
 
-      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:pt-6 md:pb-0 lg:min-h-[min(calc(100svh-6.75rem),630px)] lg:flex-row lg:items-end lg:px-12">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:min-h-[min(calc(100svh-6.75rem),630px)] md:flex-row md:items-end md:pb-0 md:pt-8 lg:px-12">
         {/* LEFT: Instant-paint editorial condensed typography & CTAs */}
-        <div className="relative z-20 flex flex-col justify-end lg:w-[54%] lg:pb-10 lg:pt-6">
+        <div className="relative z-20 flex flex-col justify-end md:w-[52%] md:pb-10 md:pt-6 lg:w-[54%]">
           <h1
             aria-label="Meet Ukani"
             className="font-condensed uppercase text-[#F5EAD6] select-none"
             style={{
-              fontSize: "clamp(4.4rem, min(19vw, 20vh), 12.2rem)",
+              fontSize: "clamp(4.2rem, min(14.5vw, 20vh), 12.2rem)",
               lineHeight: 0.87,
               letterSpacing: "-0.02em",
             }}
@@ -213,8 +213,8 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
             </span>
           </h1>
 
-          {/* Mobile portrait placed cleanly below the name so text never covers the face */}
-          <div className="hero-photo-in relative mx-auto -mt-12 w-full max-w-[270px] lg:hidden">
+          {/* Phone-only portrait (<768px) placed cleanly below the name */}
+          <div className="hero-photo-in relative mx-auto -mt-10 w-full max-w-[300px] sm:-mt-8 sm:max-w-[360px] md:hidden">
             {imgFailed ? (
               <div
                 role="img"
@@ -244,7 +244,7 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
           </div>
 
           {/* Tagline */}
-          <p className="hero-rise-3 mt-3 max-w-xl text-lg font-medium leading-snug text-[#F5EAD6] sm:text-xl lg:mt-8 lg:text-2xl">
+          <p className="hero-rise-3 mt-3 max-w-xl text-lg font-medium leading-snug text-[#F5EAD6] sm:text-xl md:mt-6 lg:mt-8 lg:text-2xl">
             I build AI products that actually ship.
           </p>
 
@@ -276,21 +276,21 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
           </div>
         </div>
 
-        {/* RIGHT: Desktop cutout portrait with soft fades & subtle parallax */}
+        {/* RIGHT: Tablet + Desktop cutout portrait (768px+) with soft fades & subtle parallax */}
         <motion.div
           style={{ y: photoY }}
-          className="hero-photo-in pointer-events-none relative z-10 hidden lg:flex lg:w-[56%] lg:-ml-[10%] lg:items-end lg:justify-end"
+          className="hero-photo-in pointer-events-none relative z-10 hidden md:flex md:w-[54%] md:-ml-[8%] md:items-end md:justify-end lg:w-[56%] lg:-ml-[10%]"
         >
           {imgFailed ? (
             <div
               role="img"
               aria-label="Meet Ukani"
-              className="flex h-[560px] w-full max-w-[560px] items-center justify-center rounded-2xl bg-[#111111] font-condensed text-9xl text-[#F5EAD6]"
+              className="flex h-[460px] w-full max-w-[560px] items-center justify-center rounded-2xl bg-[#111111] font-condensed text-9xl text-[#F5EAD6] lg:h-[560px]"
             >
               MU
             </div>
           ) : (
-            <div className="relative h-[min(580px,74svh)] w-full max-w-[650px] xl:h-[min(620px,76svh)] xl:max-w-[700px]">
+            <div className="relative h-[min(460px,68svh)] w-full max-w-[520px] lg:h-[min(580px,74svh)] lg:max-w-[650px] xl:h-[min(620px,76svh)] xl:max-w-[700px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/meet-cutout.webp"
