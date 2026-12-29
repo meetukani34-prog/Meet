@@ -95,7 +95,7 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
           })}
         </ul>
 
-        {/* Right: Open to internships + orange Contact link */}
+        {/* Right: Open to internships + Read it as a page + orange Contact link */}
         <div className="flex items-center gap-5">
           <span className="hidden items-center gap-2 text-xs text-[#B8A98F] lg:inline-flex">
             <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -104,6 +104,13 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
             </span>
             {SITE_CONFIG.statusText}
           </span>
+
+          <a
+            href="/read"
+            className="hidden text-xs font-medium text-[#F5EAD6] underline decoration-[#B8A98F]/70 underline-offset-4 transition hover:text-[#F97316] hover:decoration-[#F97316] md:inline-flex"
+          >
+            Read it as a page
+          </a>
 
           <a
             href="#contact"
@@ -143,6 +150,15 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href="/read"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-[44px] items-center rounded-lg px-2 text-base font-medium text-[#F5EAD6] underline decoration-[#B8A98F]/70 underline-offset-4 transition hover:bg-[#111111] hover:text-[#F97316]"
+              >
+                Read it as a page
+              </a>
+            </li>
             <li>
               <a
                 href="#contact"

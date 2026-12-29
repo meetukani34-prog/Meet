@@ -25,14 +25,14 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
       ref={sectionRef}
       className="relative overflow-hidden bg-[#050505]"
     >
-      <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:pt-8 md:pb-0 lg:min-h-[630px] lg:flex-row lg:items-end lg:px-12">
+      <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:pt-6 md:pb-0 lg:min-h-[min(calc(100svh-6.75rem),630px)] lg:flex-row lg:items-end lg:px-12">
         {/* LEFT: Editorial condensed typography & CTAs */}
-        <div className="relative z-20 flex flex-col justify-end lg:w-[54%] lg:pb-16 lg:pt-10">
+        <div className="relative z-20 flex flex-col justify-end lg:w-[54%] lg:pb-10 lg:pt-6">
           <h1
             aria-label="Meet Ukani"
             className="font-condensed uppercase text-[#F5EAD6] select-none"
             style={{
-              fontSize: "clamp(4.4rem, 19vw, 13.5rem)",
+              fontSize: "clamp(4.4rem, min(19vw, 20vh), 12.2rem)",
               lineHeight: 0.87,
               letterSpacing: "-0.02em",
             }}
@@ -171,7 +171,7 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
               MU
             </div>
           ) : (
-            <div className="relative h-[590px] w-full max-w-[650px] xl:h-[630px] xl:max-w-[700px]">
+            <div className="relative h-[min(580px,74svh)] w-full max-w-[650px] xl:h-[min(620px,76svh)] xl:max-w-[700px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/meet-cutout.webp"
