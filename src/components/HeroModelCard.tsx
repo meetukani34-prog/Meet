@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { SITE_CONFIG } from "@/content";
 import { MagneticButton } from "./MagneticButton";
+import { FigmaCursors, FigmaSelectionOutline } from "./FigmaCursors";
 
 const SKILL_NODES = [
   { label: "Artificial Intelligence", x: 0.24, y: 0.24 },
@@ -180,6 +181,9 @@ export function HeroModelCard() {
         className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
       />
 
+      {/* Figma-style collaborative skill cursors (desktop only) */}
+      <FigmaCursors />
+
       {/* Live nearest skill to cursor readout (desktop) */}
       <p
         aria-live="polite"
@@ -309,6 +313,9 @@ export function HeroModelCard() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-[#050505] to-transparent"
               />
+
+              {/* Subtle Figma selection outline around portrait */}
+              <FigmaSelectionOutline />
             </div>
           )}
         </motion.div>
