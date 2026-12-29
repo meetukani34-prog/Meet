@@ -5,8 +5,7 @@ import { MotionConfig, AnimatePresence, motion } from "framer-motion";
 import { Sparkles, X } from "lucide-react";
 import { ScrollEpochBar } from "./ScrollEpochBar";
 import { Nav } from "./Nav";
-import { HeroModelCard } from "./HeroModelCard";
-import { ProofStrip } from "./ProofStrip";
+import { HeroBuildSection } from "./HeroBuildSection";
 import { ProjectGrid } from "./ProjectGrid";
 import { NexusSpotlight } from "./NexusSpotlight";
 import { Playground } from "./Playground";
@@ -42,8 +41,7 @@ export function PortfolioClient() {
         <Nav onLogoEasterEgg={handleEasterEgg} />
 
         <main id="main-content" className="flex-1">
-          <HeroModelCard />
-          <ProofStrip />
+          <HeroBuildSection />
           <ProjectGrid
             selectedSkill={selectedSkill}
             onClearSkill={() => setSelectedSkill(null)}
