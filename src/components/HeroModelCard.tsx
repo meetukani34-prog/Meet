@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { HERO, SITE_CONFIG } from "@/content";
 import { MagneticButton } from "./MagneticButton";
+import { ProfilePhoto } from "./ProfilePhoto";
 
 interface HeroModelCardProps {
   onResumeClick: () => void;
@@ -406,19 +407,16 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
             className="lg:col-span-5"
           >
             <div className="border border-slate-800/95 bg-[#0a0f17]/92 backdrop-blur-sm">
-              {/* Top row: Compact dot-matrix MU + inputs->outputs pipeline */}
+              {/* Top row: Portrait photo + inputs->outputs pipeline */}
               <div className="flex border-b border-slate-800/95">
-                <div className="flex w-[148px] shrink-0 items-center justify-center border-r border-slate-800/95 bg-[#0d1420] p-4 sm:w-[168px]">
-                  {SITE_CONFIG.photoPath ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={SITE_CONFIG.photoPath}
-                      alt="Meet Ukani portrait"
-                      className="h-28 w-28 object-cover"
+                <div className="flex w-[148px] shrink-0 items-center justify-center border-r border-slate-800/95 bg-[#0d1420] p-3.5 sm:w-[168px] sm:p-4">
+                  <div className="h-[124px] w-[112px] overflow-hidden rounded-xl border border-cyan-400/60 shadow-[0_0_24px_-4px_rgba(139,92,246,0.45)] sm:h-[136px] sm:w-[126px]">
+                    <ProfilePhoto
+                      alt="Meet Ukani"
+                      className="h-full w-full"
+                      fallbackTextClassName="text-3xl"
                     />
-                  ) : (
-                    <DotMatrixMU />
-                  )}
+                  </div>
                 </div>
 
                 <div className="flex flex-1 flex-col justify-center p-5 font-mono text-xs">

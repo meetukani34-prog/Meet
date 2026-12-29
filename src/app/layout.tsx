@@ -22,6 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://meet-ivory-psi.vercel.app"),
   title: SITE_CONFIG.siteTitle,
   description: SITE_CONFIG.siteDescription,
   keywords: [
@@ -42,11 +43,18 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: "Meet Ukani — MODEL LAB",
+    images: [
+      {
+        url: "/Meet.jpeg",
+        alt: "Meet Ukani",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_CONFIG.siteTitle,
     description: SITE_CONFIG.siteDescription,
+    images: ["/Meet.jpeg"],
   },
 };
 

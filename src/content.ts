@@ -42,8 +42,8 @@ export const SITE_CONFIG = {
   github: "https://github.com/meetukani34-prog",
   linkedin: "https://www.linkedin.com/in/meet-ukani-0146a7383/",
   // Replace these placeholders once your real files are added to /public:
-  // Example: photoPath: "/images/meet-ukani.jpg", resumePath: "/resume/Meet_Ukani_Resume.pdf"
-  photoPath: null as string | null,
+  // Example: photoPath: "/Meet.jpeg", resumePath: "/resume/Meet_Ukani_Resume.pdf"
+  photoPath: "/Meet.jpeg" as string | null,
   resumePath: null as string | null,
   statusText: "Open to internships",
 };

@@ -1,5 +1,5 @@
-import { User } from "lucide-react";
-import { ABOUT, SITE_CONFIG } from "@/content";
+import { ABOUT } from "@/content";
+import { ProfilePhoto } from "./ProfilePhoto";
 
 export function About() {
   return (
@@ -18,7 +18,20 @@ export function About() {
         <div className="mt-10 grid gap-8 lg:grid-cols-12">
           {/* Narrative copy */}
           <div className="space-y-5 lg:col-span-7">
-            {ABOUT.paragraphs.map((p, idx) => (
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-cyan-400/60 shadow-[0_0_20px_-4px_rgba(139,92,246,0.4)]">
+                <ProfilePhoto
+                  alt="Meet Ukani"
+                  className="h-full w-full"
+                  fallbackTextClassName="text-xl"
+                />
+              </div>
+              <p className="text-base leading-relaxed text-slate-200 sm:text-lg">
+                {ABOUT.paragraphs[0]}
+              </p>
+            </div>
+
+            {ABOUT.paragraphs.slice(1).map((p, idx) => (
               <p
                 key={idx}
                 className="text-base leading-relaxed text-slate-200 sm:text-lg"
@@ -57,19 +70,12 @@ export function About() {
           <aside className="lg:col-span-5">
             <div className="rounded-2xl border border-slate-800 bg-[#0f151f] p-6">
               <div className="flex items-center gap-4 border-b border-slate-800 pb-5">
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-cyan-400/40 bg-slate-900">
-                  {SITE_CONFIG.photoPath ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={SITE_CONFIG.photoPath}
-                      alt="Meet Ukani"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-cyan-500/15 to-lime-500/10 text-cyan-300">
-                      <User className="h-6 w-6" aria-hidden="true" />
-                    </div>
-                  )}
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-cyan-400/60 shadow-[0_0_18px_-4px_rgba(139,92,246,0.4)]">
+                  <ProfilePhoto
+                    alt="Meet Ukani"
+                    className="h-full w-full"
+                    fallbackTextClassName="text-lg"
+                  />
                 </div>
                 <div>
                   <p className="font-display text-lg font-bold text-white">
