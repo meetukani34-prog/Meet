@@ -9,6 +9,21 @@ interface HeroModelCardProps {
   onResumeClick: () => void;
 }
 
+const SKILL_NODES = [
+  { label: "Artificial Intelligence", x: 0.24, y: 0.24 },
+  { label: "Machine Learning", x: 0.42, y: 0.34 },
+  { label: "Data Science", x: 0.14, y: 0.46 },
+  { label: "Python", x: 0.62, y: 0.22 },
+  { label: "Next.js", x: 0.78, y: 0.36 },
+  { label: "FastAPI", x: 0.32, y: 0.68 },
+  { label: "TypeScript", x: 0.56, y: 0.58 },
+  { label: "Supabase", x: 0.72, y: 0.72 },
+  { label: "Google Gemini API", x: 0.88, y: 0.2 },
+  { label: "Oracle Cloud AI", x: 0.18, y: 0.78 },
+  { label: "React", x: 0.48, y: 0.76 },
+  { label: "Tailwind CSS", x: 0.84, y: 0.56 },
+];
+
 export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -18,6 +33,7 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
     active: false,
   });
   const [imgFailed, setImgFailed] = useState(false);
+  const [nearestSkill, setNearestSkill] = useState("Artificial Intelligence");
 
   // Subtle desktop-only parallax on the portrait
   const { scrollYProgress } = useScroll({
@@ -151,11 +167,20 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    pointerRef.current = {
-      x: (e.clientX - rect.left) / rect.width,
-      y: (e.clientY - rect.top) / rect.height,
-      active: true,
-    };
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    pointerRef.current = { x: nx, y: ny, active: true };
+
+    let best = SKILL_NODES[0];
+    let bestD = Infinity;
+    for (const node of SKILL_NODES) {
+      const d = Math.hypot(node.x - nx, node.y - ny);
+      if (d < bestD) {
+        bestD = d;
+        best = node;
+      }
+    }
+    if (best.label !== nearestSkill) setNearestSkill(best.label);
   };
 
   const handlePointerLeave = () => {
@@ -176,6 +201,15 @@ export function HeroModelCard({ onResumeClick }: HeroModelCardProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
       />
+
+      {/* Live nearest skill to cursor readout (desktop) */}
+      <p
+        aria-live="polite"
+        className="pointer-events-none absolute top-4 right-8 z-30 hidden font-mono text-xs text-[#B8A98F] md:block lg:right-12"
+      >
+        nearest skill to your cursor:{" "}
+        <span className="font-semibold text-[#F97316]">{nearestSkill}</span>
+      </p>
 
       <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:pt-6 md:pb-0 lg:min-h-[min(calc(100svh-6.75rem),630px)] lg:flex-row lg:items-end lg:px-12">
         {/* LEFT: Editorial condensed typography & CTAs */}
