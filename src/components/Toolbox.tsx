@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { SKILL_GROUPS } from "@/content";
+import { useBuilder } from "./BuilderContext";
+import { useSectionBuild } from "./useSectionBuild";
 
 type SkillTab = "All" | "Data & AI" | "Web" | "Platforms";
 const TABS: SkillTab[] = ["All", "Data & AI", "Web", "Platforms"];
@@ -14,15 +16,31 @@ interface ToolboxProps {
 
 export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
   const [activeTab, setActiveTab] = useState<SkillTab>("All");
+  const { moveCursorToElement, sendToIdleMargins, cursorsEnabled } = useBuilder();
+
+  const { ref, building, progress } = useSectionBuild({
+    durationMs: 1000,
+    onBuildStart: (el) => {
+      if (!cursorsEnabled) return;
+      const cards = el.querySelectorAll("[data-skill-card]");
+      if (cards[0]) moveCursorToElement("python", cards[0], { anchorX: 0.45, anchorY: 0.55, durationMs: 280, click: true });
+      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.52, anchorY: 0.55, durationMs: 300, click: true });
+      if (cards[2]) moveCursorToElement("supabase", cards[2], { anchorX: 0.48, anchorY: 0.55, durationMs: 320, click: true });
+      window.setTimeout(() => sendToIdleMargins(), 940);
+    },
+  });
 
   const visibleGroups =
     activeTab === "All"
       ? SKILL_GROUPS
       : SKILL_GROUPS.filter((g) => g.id === activeTab);
 
+  let chipGlobalIdx = 0;
+
   return (
     <section
       id="skills"
+      ref={ref}
       className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -54,7 +72,7 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
                   type="button"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab)}
-                  className={`min-h-[42px] rounded-full px-4 py-2 font-mono text-xs font-semibold transition ${
+                  className={`min-h-[42px] cursor-pointer rounded-full px-4 py-2 font-mono text-xs font-semibold transition ${
                     active
                       ? "bg-[#F97316] text-[#050505]"
                       : "border border-[#2a251e] bg-[#111111] text-[#B8A98F] hover:border-[#F97316]/60 hover:text-[#F5EAD6]"
@@ -71,6 +89,7 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
           {visibleGroups.map((group) => (
             <div
               key={group.id}
+              data-skill-card
               className="flex h-full flex-col rounded-2xl border border-[#26221c] bg-[#111111] p-5 sm:p-6"
             >
               <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#F97316]">
@@ -81,6 +100,9 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
                 {group.skills.map((skill) => {
                   const hasProjects = skill.projects.length > 0;
                   const isSelected = selectedSkill === skill.name;
+                  const idx = chipGlobalIdx++;
+                  const p = Math.max(0, Math.min(1, (progress - (idx * 0.032)) / 0.28));
+                  const ease = 1 - Math.pow(1 - p, 3);
 
                   return (
                     <button
@@ -106,8 +128,16 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
                           ? "border-[#F97316] bg-[#F97316]/20 text-[#F5EAD6]"
                           : hasProjects
                           ? "cursor-pointer border-[#2f2922] bg-[#0a0a0a] text-[#F5EAD6] hover:border-[#F97316] hover:text-[#F97316]"
-                          : "cursor-default border-[#221e19] bg-[#0a0a0a] text-[#B8A98F]"
+                          : "cursor-default border-[#221e19] bg-[#0a0a0a] text-[#CFC0A6]"
                       }`}
+                      style={
+                        building
+                          ? {
+                              opacity: Math.max(0.12, ease),
+                              transform: `scale(${0.86 + ease * 0.14})`,
+                            }
+                          : undefined
+                      }
                     >
                       <span>{skill.name}</span>
                       {skill.note && (

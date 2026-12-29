@@ -1,10 +1,32 @@
+"use client";
+
 import { Crown, Code2 } from "lucide-react";
 import { LEADERSHIP } from "@/content";
+import { useBuilder } from "./BuilderContext";
+import { useSectionBuild } from "./useSectionBuild";
+import { SectionOutline } from "./SectionOutline";
 
 export function Leadership() {
+  const { moveCursorToElement, sendToIdleMargins, cursorsEnabled } = useBuilder();
+
+  const { ref, building, progress } = useSectionBuild({
+    durationMs: 950,
+    onBuildStart: (el) => {
+      if (!cursorsEnabled) return;
+      const cards = el.querySelectorAll("[data-lead-card]");
+      if (cards[0]) moveCursorToElement("python", cards[0], { anchorX: 0.88, anchorY: 0.25, durationMs: 300 });
+      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.14, anchorY: 0.35, durationMs: 300 });
+      window.setTimeout(() => {
+        if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.5, anchorY: 0.15, durationMs: 260, click: true });
+      }, 420);
+      window.setTimeout(() => sendToIdleMargins(), 920);
+    },
+  });
+
   return (
     <section
       id="leadership"
+      ref={ref}
       className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -19,15 +41,30 @@ export function Leadership() {
           {LEADERSHIP.map((item, idx) => {
             const Icon = idx === 0 ? Crown : Code2;
             const isCurrent = idx === 0;
+            const p = Math.max(0, Math.min(1, (progress - idx * 0.14) / 0.65));
+            const ease = 1 - Math.pow(1 - p, 3);
+            const rot = building ? (1 - ease) * (idx === 0 ? -1.8 : 1.6) : 0;
+
             return (
               <div
                 key={item.role}
-                className={`relative rounded-2xl border p-6 transition ${
+                data-lead-card
+                className={`relative rounded-2xl border p-6 transition will-change-transform ${
                   isCurrent
                     ? "border-[#F97316]/45 bg-[#111111]"
                     : "border-[#26221c] bg-[#111111]"
                 }`}
+                style={
+                  building
+                    ? {
+                        transform: `translate3d(${(1 - ease) * (idx === 0 ? -24 : 24)}px, 0, 0) rotate(${rot}deg)`,
+                        opacity: Math.max(0.2, ease),
+                      }
+                    : undefined
+                }
               >
+                <SectionOutline active={building && p > 0.1 && p < 0.92} label="align" />
+
                 <div className="flex items-start justify-between gap-4">
                   <div
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
@@ -42,7 +79,7 @@ export function Leadership() {
                     className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-wider ${
                       isCurrent
                         ? "border border-[#F97316]/45 bg-[#F97316]/12 text-[#F97316]"
-                        : "border border-[#2e2922] bg-[#0a0a0a] text-[#B8A98F]"
+                        : "border border-[#2e2922] bg-[#0a0a0a] text-[#CFC0A6]"
                     }`}
                   >
                     {item.period}
@@ -52,7 +89,7 @@ export function Leadership() {
                 <h3 className="mt-5 font-display text-xl font-bold text-[#F5EAD6] sm:text-2xl">
                   {item.role}
                 </h3>
-                <p className="mt-1 font-mono text-xs text-[#B8A98F]">
+                <p className="mt-1 font-mono text-xs text-[#CFC0A6]">
                   {item.org}
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-[#F5EAD6]/90 sm:text-base">

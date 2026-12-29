@@ -1,5 +1,8 @@
-import { Mail } from "lucide-react";
+"use client";
+
+import { Mail, Sparkles } from "lucide-react";
 import { CONTACT, SITE_CONFIG } from "@/content";
+import { useBuilder } from "./BuilderContext";
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -18,14 +21,25 @@ function LinkedInIcon({ className }: { className?: string }) {
 }
 
 export function Footer() {
+  const { animationsDisabled, toggleSkipAnimations } = useBuilder();
+
   return (
-    <footer className="bg-[#050505] pb-24 pt-10 md:pb-12">
+    <footer className="bg-[#050505] pb-24 pt-8 md:pb-12">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-        <p className="text-center font-mono text-xs text-[#B8A98F] sm:text-left">
+        <p className="text-center font-mono text-xs text-[#CFC0A6] sm:text-left">
           {CONTACT.footerLine}
         </p>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={toggleSkipAnimations}
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#2a251e] bg-[#111111] px-3.5 font-mono text-[11px] text-[#CFC0A6] transition hover:border-[#F97316] hover:text-[#F5EAD6]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+            <span>{animationsDisabled ? "Play animations" : "Skip animations"}</span>
+          </button>
+
           <a
             href={SITE_CONFIG.github}
             target="_blank"

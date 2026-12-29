@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { SITE_CONFIG } from "@/content";
 import { MagneticButton } from "./MagneticButton";
+import { useBuilder } from "./BuilderContext";
 
-const SESSION_KEY = "mu_hero_built_v1";
 const TAGLINE = "I build AI products that actually ship.";
 const SUBTITLE = "Data Science • AI Builder, Bengaluru, India";
 
@@ -76,7 +76,7 @@ function SelectionFrame({
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute -inset-1.5 z-30 border border-dashed border-[#F97316]/85 transition-opacity duration-300"
+      className="pointer-events-none absolute -inset-1.5 z-30 border border-dashed border-[#F97316]/85 transition-opacity duration-200"
     >
       {label && (
         <span
@@ -106,14 +106,15 @@ export function HeroBuildSection() {
   const drawRef = useRef<(() => void) | null>(null);
   const rafPendingRef = useRef(false);
 
+  const { animationsDisabled, setHeroBuilding, sendToIdleMargins } = useBuilder();
+
   const [imgFailed, setImgFailed] = useState(false);
   const [nearestSkill, setNearestSkill] = useState("Artificial Intelligence");
-
-  // Default to "done" on SSR so final hero is always present if JS fails / is disabled
   const [phase, setPhase] = useState<BuildPhase>("done");
-  const [elapsedMs, setElapsedMs] = useState(5000);
+  const [elapsedMs, setElapsedMs] = useState(3000);
   const [isMobileIntro, setIsMobileIntro] = useState(false);
-  const [box, setBox] = useState<{ w: number; h: number }>({ w: 1440, h: 660 });
+  const [box, setBox] = useState<{ w: number; h: number }>({ w: 1440, h: 680 });
+  const startedRef = useRef(false);
 
   // Subtle desktop-only parallax on the portrait
   const { scrollYProgress } = useScroll({
@@ -123,33 +124,29 @@ export function HeroBuildSection() {
   const photoY = useTransform(scrollYProgress, [0, 1], [0, 44]);
 
   const finishIntro = () => {
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Ignore storage restrictions
-    }
-    setElapsedMs(5000);
+    setElapsedMs(3000);
     setPhase("done");
+    setHeroBuilding(false);
+    sendToIdleMargins();
   };
 
-  // Decide whether to run the build sequence on first visit of the session
+  // Trigger fast 2.8s self-building hero sequence on page load
   useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      finishIntro();
-      return;
-    }
-
-    let alreadyBuilt = false;
+    let savedSkip = false;
     try {
-      alreadyBuilt = sessionStorage.getItem(SESSION_KEY) === "1";
+      savedSkip = localStorage.getItem("mu_skip_anims_v1") === "1";
     } catch {
-      alreadyBuilt = false;
+      savedSkip = false;
     }
 
-    if (alreadyBuilt) {
+    if (reduced || savedSkip) {
       setPhase("done");
-      setElapsedMs(5000);
+      setElapsedMs(3000);
+      setHeroBuilding(false);
       return;
     }
 
@@ -159,17 +156,12 @@ export function HeroBuildSection() {
 
     if (!desktopCapable) {
       setIsMobileIntro(true);
-      try {
-        sessionStorage.setItem(SESSION_KEY, "1");
-      } catch {
-        // ignore
-      }
       setPhase("done");
-      setElapsedMs(5000);
+      setElapsedMs(3000);
+      setHeroBuilding(false);
       return;
     }
 
-    // Measure wrapper for accurate cursor choreography coordinates
     const rect = wrapperRef.current?.getBoundingClientRect();
     if (rect && rect.width > 0 && rect.height > 0) {
       setBox({ w: rect.width, h: rect.height });
@@ -177,13 +169,22 @@ export function HeroBuildSection() {
 
     setElapsedMs(0);
     setPhase("building");
-  }, []);
+    setHeroBuilding(true);
+  }, [setHeroBuilding]);
 
-  // Drive the 4.8s timeline cleanly via requestAnimationFrame (pauses when tab hidden)
+  // If user clicks "Skip animations" during hero build
+  useEffect(() => {
+    if (animationsDisabled && phase === "building") {
+      finishIntro();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animationsDisabled, phase]);
+
+  // Fast 2.85s timeline via requestAnimationFrame (pauses when tab hidden)
   useEffect(() => {
     if (phase !== "building") return;
 
-    const totalMs = 4900;
+    const totalMs = 2850;
     let rafId = 0;
     let lastTs = performance.now();
     let acc = 0;
@@ -194,7 +195,7 @@ export function HeroBuildSection() {
         rafId = requestAnimationFrame(tick);
         return;
       }
-      const dt = Math.min(80, now - lastTs);
+      const dt = Math.min(70, now - lastTs);
       lastTs = now;
       acc += dt;
       setElapsedMs(acc);
@@ -212,25 +213,17 @@ export function HeroBuildSection() {
       }
     };
 
-    const onInterrupt = () => finishIntro();
-
     window.addEventListener("resize", onResize);
-    window.addEventListener("wheel", onInterrupt, { passive: true, once: true });
-    window.addEventListener("keydown", onInterrupt, { once: true });
-    window.addEventListener("pointerdown", onInterrupt, { once: true });
-
     rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("wheel", onInterrupt);
-      window.removeEventListener("keydown", onInterrupt);
-      window.removeEventListener("pointerdown", onInterrupt);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
-  // Event-driven warm cream/orange dot constellation canvas (0% idle CPU)
+  // Event-driven dot constellation canvas (0% idle CPU)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -354,150 +347,128 @@ export function HeroBuildSection() {
     scheduleDraw();
   };
 
-  // --- Timeline progress helpers (0 -> 1) ---
+  // --- Snappy 2.85s overlapping timeline helpers ---
   const building = phase === "building";
-  const t = building ? elapsedMs : 5000;
-
+  const t = building ? elapsedMs : 3000;
   const prog = (start: number, end: number) =>
     Math.max(0, Math.min(1, (t - start) / (end - start)));
   const easeOutBack = (x: number) => {
-    const c1 = 1.35;
+    const c1 = 1.3;
     const c3 = c1 + 1;
     return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
   };
   const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
 
-  // Meet & Ukani drag-in
-  const meetP = easeOutBack(prog(220, 960));
-  const meetX = building ? (1 - meetP) * -150 : 0;
-  const meetOpacity = building ? Math.min(1, prog(180, 420) * 1.15) : 1;
-  const meetSelected = building && t >= 220 && t <= 1120;
+  // Meet & Ukani (fast overlapping drags)
+  const meetP = easeOutBack(prog(80, 560));
+  const meetX = building ? (1 - meetP) * -130 : 0;
+  const meetOpacity = building ? Math.min(1, prog(60, 240)) : 1;
+  const meetSelected = building && t >= 80 && t <= 720;
 
-  const ukaniP = easeOutBack(prog(760, 1480));
-  const ukaniX = building ? (1 - ukaniP) * -150 : 0;
-  const ukaniOpacity = building ? Math.min(1, prog(720, 960) * 1.15) : 1;
-  const ukaniSelected = building && t >= 760 && t <= 1680;
+  const ukaniP = easeOutBack(prog(360, 860));
+  const ukaniX = building ? (1 - ukaniP) * -130 : 0;
+  const ukaniOpacity = building ? Math.min(1, prog(320, 520)) : 1;
+  const ukaniSelected = building && t >= 360 && t <= 1040;
 
-  // Portrait drag-in + corner-handle resize
-  const photoSlideP = easeOutCubic(prog(580, 1520));
-  const photoResizeP = easeOutCubic(prog(1580, 2240));
-  const photoX = building ? (1 - photoSlideP) * 165 : 0;
-  const photoScale = building
-    ? 0.90 + photoResizeP * 0.10
-    : 1;
-  const photoOpacity = building ? Math.min(1, prog(540, 860)) : 1;
-  const photoSelected = building && t >= 640 && t <= 2550;
+  // Portrait drag-in + quick corner-handle resize (parallel with name!)
+  const photoSlideP = easeOutCubic(prog(220, 840));
+  const photoResizeP = easeOutCubic(prog(840, 1320));
+  const photoX = building ? (1 - photoSlideP) * 145 : 0;
+  const photoScale = building ? 0.9 + photoResizeP * 0.1 : 1;
+  const photoOpacity = building ? Math.min(1, prog(200, 480)) : 1;
+  const photoSelected = building && t >= 260 && t <= 1550;
 
-  // Tagline typing + subtitle fade
+  // Fast tagline typing (~18ms/char!)
   const taglineCount = building
-    ? Math.floor(prog(1880, 3120) * TAGLINE.length)
+    ? Math.floor(prog(920, 1740) * TAGLINE.length)
     : TAGLINE.length;
   const visibleTagline = TAGLINE.slice(0, taglineCount);
-  const typingActive = building && t >= 1820 && t <= 3320;
-  const subtitleOpacity = building ? easeOutCubic(prog(2980, 3450)) : 1;
+  const typingActive = building && t >= 900 && t <= 1860;
+  const subtitleOpacity = building ? easeOutCubic(prog(1620, 1980)) : 1;
 
-  // View work drag-in + click press + Resume pop-in
-  const viewWorkP = easeOutBack(prog(2820, 3480));
-  const viewWorkX = building ? (1 - viewWorkP) * -75 : 0;
-  const viewWorkY = building ? (1 - viewWorkP) * 32 : 0;
-  const viewWorkOpacity = building ? Math.min(1, prog(2780, 3050)) : 1;
-  const viewWorkPress =
-    building && t >= 3520 && t <= 3760 ? 0.93 : 1;
+  // View work drag-in + quick press + Resume pop
+  const viewWorkP = easeOutBack(prog(1480, 1980));
+  const viewWorkX = building ? (1 - viewWorkP) * -65 : 0;
+  const viewWorkY = building ? (1 - viewWorkP) * 24 : 0;
+  const viewWorkOpacity = building ? Math.min(1, prog(1440, 1660)) : 1;
+  const viewWorkPress = building && t >= 2000 && t <= 2200 ? 0.92 : 1;
 
-  const resumeP = easeOutBack(prog(3560, 3960));
-  const resumeScale = building ? 0.82 + resumeP * 0.18 : 1;
-  const resumeOpacity = building ? Math.min(1, prog(3540, 3780)) : 1;
+  const resumeP = easeOutBack(prog(1940, 2260));
+  const resumeScale = building ? 0.84 + resumeP * 0.16 : 1;
+  const resumeOpacity = building ? Math.min(1, prog(1920, 2120)) : 1;
 
-  // Metrics count-up
-  const metricP = building ? easeOutCubic(prog(3450, 4480)) : 1;
+  // Fast metrics count-up (< 600ms!)
+  const metricP = building ? easeOutCubic(prog(1960, 2550)) : 1;
   const cgpaVal = (8.15 * metricP).toFixed(2);
   const commitsVal = Math.round(94 * metricP);
   const liveVal = Math.round(4 * metricP);
   const oracleVal = `${Math.round(98 * metricP)}%`;
 
-  // Faint grid/rulers fade in immediately, fade out cleanly at 4.35 -> 4.85s
-  const chromeOpacity = building ? 1 - prog(4250, 4820) : 0;
+  // Grid/rulers fade out smoothly before handoff
+  const chromeOpacity = building ? 1 - prog(2280, 2780) : 0;
 
-  // Cursor global fade-out at end
-  const cursorGlobalOpacity = building ? 1 - prog(4450, 4860) : 0;
-
-  // Choreographed builder cursor positions (% of wrapper)
+  // Choreographed builder cursors (hand off smoothly to persistent overlay at 2.85s)
   const cursorPositions = useMemo(() => {
     const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
     const w = box.w;
     const h = box.h;
 
-    // Cursor A (Python): drags "Meet" then "Ukani"
-    let ax = 8;
-    let ay = 26;
-    if (t < 960) {
-      const p = easeOutCubic(prog(100, 960));
-      ax = lerp(-4, 24, p);
-      ay = lerp(22, 27, p);
-    } else if (t < 1520) {
-      const p = easeOutCubic(prog(960, 1520));
-      ax = lerp(24, 25, p);
-      ay = lerp(27, 45, p);
-    } else {
-      const p = easeOutCubic(prog(1520, 4600));
-      ax = lerp(25, 39, p);
-      ay = lerp(45, 22, p);
-    }
+    const ax =
+      t < 560
+        ? lerp(2, 23, easeOutCubic(prog(40, 560)))
+        : t < 900
+        ? lerp(23, 24, easeOutCubic(prog(560, 900)))
+        : lerp(24, 3, easeOutCubic(prog(900, 2800)));
+    const ay =
+      t < 560
+        ? lerp(24, 27, easeOutCubic(prog(40, 560)))
+        : t < 900
+        ? lerp(27, 46, easeOutCubic(prog(560, 900)))
+        : lerp(46, 30, easeOutCubic(prog(900, 2800)));
 
-    // Cursor B (pandas): drags photo in, grabs bottom-right corner handle to resize
-    let bx = 92;
-    let by = 40;
-    if (t < 1520) {
-      const p = easeOutCubic(prog(420, 1520));
-      bx = lerp(104, 73, p);
-      by = lerp(34, 48, p);
-    } else if (t < 2260) {
-      const p = easeOutCubic(prog(1520, 2260));
-      bx = lerp(73, 86, p);
-      by = lerp(48, 70, p);
-    } else {
-      const p = easeOutCubic(prog(2260, 4600));
-      bx = lerp(86, 89, p);
-      by = lerp(70, 22, p);
-    }
+    const bx =
+      t < 840
+        ? lerp(98, 72, easeOutCubic(prog(180, 840)))
+        : t < 1340
+        ? lerp(72, 86, easeOutCubic(prog(840, 1340)))
+        : lerp(86, 93, easeOutCubic(prog(1340, 2800)));
+    const by =
+      t < 840
+        ? lerp(30, 48, easeOutCubic(prog(180, 840)))
+        : t < 1340
+        ? lerp(48, 70, easeOutCubic(prog(840, 1340)))
+        : lerp(70, 28, easeOutCubic(prog(1340, 2800)));
 
-    // Cursor C (Gemini API): moves right along the tagline while typing
-    const typeProgress = prog(1880, 3120);
-    let cx = 42;
-    let cy = 62;
-    if (t < 1880) {
-      const p = easeOutCubic(prog(1400, 1880));
-      cx = lerp(52, 6, p);
-      cy = lerp(10, 62, p);
-    } else if (t < 3300) {
-      cx = lerp(6, 33, typeProgress);
-      cy = 62;
-    } else {
-      const p = easeOutCubic(prog(3300, 4600));
-      cx = lerp(33, 44, p);
-      cy = lerp(62, 16, p);
-    }
+    const typeP = prog(920, 1740);
+    const cx =
+      t < 920
+        ? lerp(88, 6, easeOutCubic(prog(580, 920)))
+        : t < 1800
+        ? lerp(6, 32, typeP)
+        : lerp(32, 90, easeOutCubic(prog(1800, 2800)));
+    const cy =
+      t < 920
+        ? lerp(12, 62, easeOutCubic(prog(580, 920)))
+        : t < 1800
+        ? 62
+        : lerp(62, 16, easeOutCubic(prog(1800, 2800)));
 
-    // Cursor D (React): drags "View work" and clicks it
-    let dx = 12;
-    let dy = 80;
-    if (t < 3480) {
-      const p = easeOutCubic(prog(2650, 3480));
-      dx = lerp(-3, 9.5, p);
-      dy = lerp(86, 78.5, p);
-    } else if (t < 3850) {
-      dx = 9.5;
-      dy = 78.5;
-    } else {
-      const p = easeOutCubic(prog(3850, 4600));
-      dx = lerp(9.5, 42, p);
-      dy = lerp(78.5, 68, p);
-    }
+    const dx =
+      t < 1980
+        ? lerp(2, 9.5, easeOutCubic(prog(1380, 1980)))
+        : t < 2240
+        ? 9.5
+        : lerp(9.5, 4, easeOutCubic(prog(2240, 2800)));
+    const dy =
+      t < 1980
+        ? lerp(82, 78.5, easeOutCubic(prog(1380, 1980)))
+        : t < 2240
+        ? 78.5
+        : lerp(78.5, 74, easeOutCubic(prog(2240, 2800)));
 
-    // Cursor E (Supabase): sweeps across metrics strip while counting up
-    const sweepP = easeOutCubic(prog(3450, 4480));
-    const ex = t < 3450 ? lerp(-3, 6, prog(3150, 3450)) : lerp(6, 86, sweepP);
-    const ey = 92;
+    const sweepP = easeOutCubic(prog(1960, 2550));
+    const ex = t < 1960 ? lerp(95, 6, prog(1650, 1960)) : lerp(6, 90, sweepP);
+    const ey = 91;
 
     return {
       a: { x: (ax / 100) * w, y: (ay / 100) * h },
@@ -512,12 +483,12 @@ export function HeroBuildSection() {
 
   return (
     <div ref={wrapperRef} className="relative bg-[#050505]">
-      {/* Faint design-tool grid + ruler marks (fade out cleanly when build completes) */}
+      {/* Faint design-tool grid + ruler marks */}
       {building && (
         <div
           aria-hidden="true"
           style={{ opacity: chromeOpacity }}
-          className="pointer-events-none absolute inset-0 z-[5] overflow-hidden transition-opacity duration-200"
+          className="pointer-events-none absolute inset-0 z-[5] overflow-hidden"
         >
           <div
             className="absolute inset-0"
@@ -527,8 +498,7 @@ export function HeroBuildSection() {
               backgroundSize: "64px 64px",
             }}
           />
-          {/* Top ruler */}
-          <div className="absolute top-0 left-0 right-0 flex h-5 items-end justify-between border-b border-[#F5EAD6]/10 bg-[#050505]/60 px-4 font-mono text-[9px] text-[#B8A98F]/60">
+          <div className="absolute top-0 left-0 right-0 flex h-5 items-end justify-between border-b border-[#F5EAD6]/10 bg-[#050505]/60 px-4 font-mono text-[9px] text-[#CFC0A6]/65">
             {rulerTicks.map((tick) => (
               <span key={tick} className="flex flex-col items-center gap-0.5">
                 <span>{tick * 12}</span>
@@ -536,22 +506,18 @@ export function HeroBuildSection() {
               </span>
             ))}
           </div>
-          {/* Left ruler */}
-          <div className="absolute top-5 bottom-0 left-0 flex w-5 flex-col items-end justify-between border-r border-[#F5EAD6]/10 bg-[#050505]/60 py-4 font-mono text-[8px] text-[#B8A98F]/50">
+          <div className="absolute top-5 bottom-0 left-0 flex w-5 flex-col items-end justify-between border-r border-[#F5EAD6]/10 bg-[#050505]/60 py-4">
             {[0, 160, 320, 480, 640, 800].map((val) => (
-              <span key={val} className="flex items-center gap-0.5 pr-0.5">
-                <span className="h-px w-1.5 bg-[#F5EAD6]/20" />
-              </span>
+              <span key={val} className="h-px w-1.5 bg-[#F5EAD6]/20" />
             ))}
           </div>
         </div>
       )}
 
-      {/* Choreographed Figma-style builder cursors (desktop first load only) */}
+      {/* Choreographed hero builder cursors (hand off to persistent BuilderContext overlay at 2.85s) */}
       {building && (
         <div
           aria-hidden="true"
-          style={{ opacity: cursorGlobalOpacity }}
           className="pointer-events-none absolute inset-0 z-40 hidden overflow-hidden md:block"
         >
           <div
@@ -560,84 +526,49 @@ export function HeroBuildSection() {
               transform: `translate3d(${cursorPositions.a.x}px, ${cursorPositions.a.y}px, 0)`,
             }}
           >
-            <CursorBadge
-              label="Python"
-              bg="#EA580C"
-              text="#F5EAD6"
-              arrowFill="#F97316"
-            />
+            <CursorBadge label="Python" bg="#EA580C" text="#F5EAD6" arrowFill="#F97316" />
           </div>
 
           <div
             className="absolute top-0 left-0 will-change-transform"
             style={{
               transform: `translate3d(${cursorPositions.b.x}px, ${cursorPositions.b.y}px, 0)`,
+              opacity: t >= 150 ? 1 : 0,
             }}
           >
-            <CursorBadge
-              label="pandas"
-              bg="#F5EAD6"
-              text="#050505"
-              arrowFill="#F5EAD6"
-            />
+            <CursorBadge label="pandas" bg="#F5EAD6" text="#050505" arrowFill="#F5EAD6" />
           </div>
 
           <div
-            className="absolute top-0 left-0 will-change-transform transition-opacity duration-200"
+            className="absolute top-0 left-0 will-change-transform transition-opacity duration-150"
             style={{
               transform: `translate3d(${cursorPositions.c.x}px, ${cursorPositions.c.y}px, 0)`,
-              opacity: t >= 1350 ? 1 : 0,
+              opacity: t >= 580 ? 1 : 0,
             }}
           >
-            <CursorBadge
-              label="Gemini API"
-              bg="#F9A8D4"
-              text="#050505"
-              arrowFill="#F9A8D4"
-            />
+            <CursorBadge label="Gemini API" bg="#F9A8D4" text="#050505" arrowFill="#F9A8D4" />
           </div>
 
           <div
-            className="absolute top-0 left-0 will-change-transform transition-opacity duration-200"
+            className="absolute top-0 left-0 will-change-transform transition-opacity duration-150"
             style={{
               transform: `translate3d(${cursorPositions.d.x}px, ${cursorPositions.d.y}px, 0)`,
-              opacity: t >= 2600 ? 1 : 0,
+              opacity: t >= 1360 ? 1 : 0,
             }}
           >
-            <CursorBadge
-              label="React"
-              bg="#B8A98F"
-              text="#050505"
-              arrowFill="#B8A98F"
-            />
+            <CursorBadge label="React" bg="#B8A98F" text="#050505" arrowFill="#B8A98F" />
           </div>
 
           <div
-            className="absolute top-0 left-0 will-change-transform transition-opacity duration-200"
+            className="absolute top-0 left-0 will-change-transform transition-opacity duration-150"
             style={{
               transform: `translate3d(${cursorPositions.e.x}px, ${cursorPositions.e.y}px, 0)`,
-              opacity: t >= 3150 ? 1 : 0,
+              opacity: t >= 1700 ? 1 : 0,
             }}
           >
-            <CursorBadge
-              label="Supabase"
-              bg="#4ADE80"
-              text="#050505"
-              arrowFill="#4ADE80"
-            />
+            <CursorBadge label="Supabase" bg="#4ADE80" text="#050505" arrowFill="#4ADE80" />
           </div>
         </div>
-      )}
-
-      {/* Small Skip button (bottom-right, cream text) during intro */}
-      {building && (
-        <button
-          type="button"
-          onClick={finishIntro}
-          className="fixed right-5 bottom-14 z-[65] cursor-pointer rounded-full border border-[#F5EAD6]/35 bg-[#111111]/95 px-4 py-1.5 font-mono text-xs font-medium text-[#F5EAD6] backdrop-blur-sm transition hover:border-[#F97316] hover:text-[#F97316]"
-        >
-          Skip
-        </button>
       )}
 
       {/* HERO SECTION */}
@@ -665,7 +596,7 @@ export function HeroBuildSection() {
         </p>
 
         <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1440px] flex-col justify-between px-5 pt-4 pb-20 sm:px-8 md:min-h-[min(calc(100svh-6.75rem),630px)] md:flex-row md:items-end md:pb-0 md:pt-8 lg:px-12">
-          {/* LEFT: Typography & CTAs (always in DOM for SEO & screen readers) */}
+          {/* LEFT: Typography & CTAs */}
           <div className="relative z-20 flex flex-col justify-end md:w-[52%] md:pb-10 md:pt-6 lg:w-[54%]">
             <h1
               aria-label="Meet Ukani"
@@ -748,7 +679,7 @@ export function HeroBuildSection() {
               )}
             </div>
 
-            {/* Tagline (full text always in DOM for SEO; visually types during build) */}
+            {/* Tagline (full text always in DOM for SEO) */}
             <p
               className={`mt-3 min-h-[1.6em] max-w-xl text-lg font-medium leading-snug text-[#F5EAD6] sm:text-xl md:mt-6 lg:mt-8 lg:text-2xl ${
                 isMobileIntro ? "hero-rise-3" : ""
@@ -860,7 +791,6 @@ export function HeroBuildSection() {
                     onError={() => setImgFailed(true)}
                     className="h-full w-full object-contain object-bottom"
                   />
-                  {/* Soft seamless dissolve into pure #050505 at bottom and edges */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent"
@@ -876,10 +806,10 @@ export function HeroBuildSection() {
                 </>
               )}
 
-              {/* Selection frame visible during portrait drag & corner resize */}
+              {/* Selection frame visible during portrait drag & resize */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute left-[11%] right-[5%] top-[16%] bottom-[12%] border border-dashed border-[#F97316]/85 transition-opacity duration-400 ${
+                className={`pointer-events-none absolute left-[11%] right-[5%] top-[16%] bottom-[12%] border border-dashed border-[#F97316]/85 transition-opacity duration-300 ${
                   photoSelected ? "opacity-100" : "opacity-0"
                 }`}
               >
@@ -896,7 +826,7 @@ export function HeroBuildSection() {
         </div>
       </section>
 
-      {/* SLIM METRICS PROOF STRIP (counts up live as Cursor E sweeps across) */}
+      {/* SLIM METRICS PROOF STRIP */}
       <section
         aria-label="Key quantified outcomes"
         className="relative z-20 border-y border-[#221e19] bg-[#050505] py-5 sm:py-6"
