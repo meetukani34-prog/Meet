@@ -233,8 +233,8 @@ export function HeroBuildSection() {
     const stars = Array.from({ length: starCount }, (_, i) => ({
       rx: ((i * 73) % 100) / 100 + ((i * 19) % 30) / 1000,
       ry: ((i * 41) % 100) / 100 + ((i * 23) % 30) / 1000,
-      r: i % 4 === 0 ? 1.4 : 0.9,
-      a: i % 5 === 0 ? 0.42 : 0.2,
+      r: i % 4 === 0 ? 1.8 : 1.15,
+      a: i % 5 === 0 ? 0.65 : 0.34,
       orange: i % 4 === 0,
     }));
 
@@ -270,8 +270,8 @@ export function HeroBuildSection() {
       for (let i = 0; i < nearby.length; i++) {
         const target = nearby[i];
         const fade = 1 - target.d / maxDist;
-        ctx.strokeStyle = `rgba(249, 115, 22, ${(0.18 + fade * 0.42).toFixed(2)})`;
-        ctx.lineWidth = i === 0 ? 1.0 : 0.65;
+        ctx.strokeStyle = `rgba(249, 115, 22, ${(0.5 + fade * 0.45).toFixed(2)})`;
+        ctx.lineWidth = i === 0 ? 1.6 : 1.1;
         ctx.beginPath();
         ctx.moveTo(px, py);
         ctx.lineTo(target.x, target.y);
