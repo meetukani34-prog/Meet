@@ -56,16 +56,14 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
   };
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
-        scrolled
-          ? "border-b border-[#221e19] bg-[#050505]/95 backdrop-blur-md"
-          : "border-b border-transparent bg-[#050505]"
-      }`}
-    >
+    <header className="pointer-events-none sticky top-0 z-50 w-full px-3 pt-2.5 sm:px-5 lg:px-8">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10"
+        className={`pointer-events-auto mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 rounded-full border px-5 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 sm:px-6 ${
+          scrolled
+            ? "border-[#F5EAD6]/22 bg-[#0b0a08]/72 shadow-[0_12px_36px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(245,234,214,0.16)]"
+            : "border-[#F5EAD6]/14 bg-[#0b0a08]/50 shadow-[0_8px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(245,234,214,0.12)]"
+        }`}
       >
         {/* Left: small cream text "Meet Ukani" — scrolls back to top */}
         <button
@@ -142,9 +140,9 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
         </div>
       </nav>
 
-      {/* Mobile menu drawer */}
+      {/* Mobile glass menu drawer */}
       {menuOpen && (
-        <div className="border-t border-[#221e19] bg-[#050505] px-5 py-4 md:hidden">
+        <div className="pointer-events-auto mx-auto mt-2 max-w-[1400px] rounded-2xl border border-[#F5EAD6]/16 bg-[#0b0a08]/88 px-5 py-4 shadow-[0_16px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(245,234,214,0.12)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
           <div className="mb-3 flex items-center gap-2 rounded-full border border-[#2a251f] bg-[#111111] px-3.5 py-2 text-xs text-[#C8B99E]">
             <span className="h-2 w-2 rounded-full bg-[#F97316]" aria-hidden="true" />
             {SITE_CONFIG.statusText}
