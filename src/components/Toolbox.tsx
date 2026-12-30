@@ -17,23 +17,22 @@ interface ToolboxProps {
 
 export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
   const [activeTab, setActiveTab] = useState<SkillTab>("All");
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 980,
-    onBuildStart: (el) => {
+    durationMs: 960,
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const heading = el.querySelector("h2");
       const cards = el.querySelectorAll("[data-skill-card]");
-      if (heading) moveCursorToElement("python", heading, { anchorX: 0.78, anchorY: 0.5, durationMs: 240 });
-      if (cards[0]) moveCursorToElement("pandas", cards[0], { anchorX: 0.45, anchorY: 0.42, durationMs: 260, click: true });
-      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.52, anchorY: 0.42, durationMs: 270, click: true });
-      if (cards[2]) moveCursorToElement("supabase", cards[2], { anchorX: 0.44, anchorY: 0.42, durationMs: 280, click: true });
-      window.setTimeout(() => {
-        if (cards[0]) moveCursorToElement("python", cards[0], { anchorX: 0.72, anchorY: 0.72, durationMs: 240, click: true });
-        if (cards[1]) moveCursorToElement("gemini", cards[1], { anchorX: 0.72, anchorY: 0.72, durationMs: 250, click: true });
-      }, 320);
-      window.setTimeout(() => exitCursors(), 900);
+      if (heading) moveCursorToElement("python", heading, { anchorX: 0.88, anchorY: 0.0, offsetY: -18, durationMs: 220 });
+      if (cards[0]) moveCursorToElement("pandas", cards[0], { anchorX: 0.5, anchorY: 0.0, offsetY: -16, durationMs: 240 });
+      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.5, anchorY: 0.0, offsetY: -16, durationMs: 250 });
+      if (cards[2]) moveCursorToElement("supabase", cards[2], { anchorX: 0.5, anchorY: 0.0, offsetY: -16, durationMs: 260 });
+      scheduleCursorStep(() => {
+        if (cards[1]) moveCursorToElement("gemini", cards[1], { anchorX: 0.84, anchorY: 0.0, offsetY: -16, durationMs: 230 });
+      }, 300, gen);
+      scheduleCursorStep(() => exitCursors(), 900, gen);
     },
   });
 
@@ -93,12 +92,13 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
           </div>
         </div>
 
-        <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Size cards cleanly to their content (no empty lower halves!) */}
+        <div className="mt-6 grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
           {visibleGroups.map((group) => (
             <div
               key={group.id}
               data-skill-card
-              className={`flex h-full flex-col rounded-2xl border bg-[#111111] p-5 transition-colors sm:p-6 ${
+              className={`flex flex-col rounded-2xl border bg-[#111111] p-5 transition-colors ${
                 building && progress < 0.8
                   ? "border-dashed border-[#F97316]/60"
                   : "border-[#26221c]"
@@ -145,7 +145,7 @@ export function Toolbox({ selectedSkill, onSelectSkill }: ToolboxProps) {
                       style={
                         building
                           ? {
-                              opacity: Math.max(0.38, ease),
+                              opacity: Math.max(0.55, ease),
                               transform: `scale(${0.9 + ease * 0.1})`,
                             }
                           : undefined

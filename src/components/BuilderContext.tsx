@@ -55,9 +55,13 @@ interface BuilderContextValue {
   moveCursorToElement: (
     id: CursorId,
     el: Element | null,
-    opts?: { anchorX?: number; anchorY?: number; durationMs?: number; click?: boolean }
+    opts?: { anchorX?: number; anchorY?: number; offsetX?: number; offsetY?: number; durationMs?: number; click?: boolean }
   ) => void;
-  /** Gracefully fly cursors off-stage and fade them out so they NEVER park over text or clip at edges */
+  /** Schedule a cursor step tied to the active build generation — auto-cancelled when a newer section builds */
+  scheduleCursorStep: (fn: () => void, delayMs: number, gen?: number) => void;
+  /** Start a new section build generation, cancelling stale timers from prior sections */
+  beginSectionBuild: () => number;
+  /** Gracefully fade cursors out near their gutter edge so they never park over text or clip */
   exitCursors: (ids?: CursorId[]) => void;
 }
 
@@ -71,6 +75,8 @@ const DEFAULT_CONTEXT: BuilderContextValue = {
   toggleSkipAnimations: () => {},
   moveCursors: () => {},
   moveCursorToElement: () => {},
+  scheduleCursorStep: () => {},
+  beginSectionBuild: () => 0,
   exitCursors: () => {},
 };
 
@@ -84,15 +90,24 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
   const [cursorsEnabled, setCursorsEnabled] = useState(false);
   const [animationsDisabled, setAnimationsDisabled] = useState(false);
   const [heroBuilding, setHeroBuilding] = useState(false);
-  const exitTimersRef = useRef<Partial<Record<CursorId, ReturnType<typeof setTimeout>>>>({});
+
+  const genRef = useRef(0);
+  const timersRef = useRef<number[]>([]);
 
   const [cursors, setCursors] = useState<Record<CursorId, CursorState>>({
-    python: { x: -80, y: 200, durationMs: 280, clicking: false, visible: false },
-    pandas: { x: 1520, y: 200, durationMs: 280, clicking: false, visible: false },
-    react: { x: -80, y: 500, durationMs: 280, clicking: false, visible: false },
-    supabase: { x: 1520, y: 500, durationMs: 280, clicking: false, visible: false },
-    gemini: { x: 1200, y: -40, durationMs: 280, clicking: false, visible: false },
+    python: { x: 40, y: 120, durationMs: 260, clicking: false, visible: false },
+    pandas: { x: 1200, y: 120, durationMs: 260, clicking: false, visible: false },
+    react: { x: 40, y: 380, durationMs: 260, clicking: false, visible: false },
+    supabase: { x: 1200, y: 380, durationMs: 260, clicking: false, visible: false },
+    gemini: { x: 900, y: 120, durationMs: 260, clicking: false, visible: false },
   });
+
+  const clearScheduled = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  }, []);
 
   useEffect(() => {
     const evaluate = () => {
@@ -118,12 +133,29 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     mq.addEventListener("change", evaluate);
     return () => {
+      clearScheduled();
       window.removeEventListener("resize", evaluate);
       mq.removeEventListener("change", evaluate);
     };
+  }, [clearScheduled]);
+
+  const beginSectionBuild = useCallback(() => {
+    clearScheduled();
+    genRef.current += 1;
+    return genRef.current;
+  }, [clearScheduled]);
+
+  const scheduleCursorStep = useCallback((fn: () => void, delayMs: number, gen?: number) => {
+    const targetGen = gen ?? genRef.current;
+    const tid = window.setTimeout(() => {
+      if (targetGen !== genRef.current) return;
+      fn();
+    }, delayMs);
+    timersRef.current.push(tid);
   }, []);
 
   const toggleSkipAnimations = useCallback(() => {
+    clearScheduled();
     setAnimationsDisabled((prev) => {
       const next = !prev;
       try {
@@ -137,20 +169,18 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
       setCursorsEnabled(!next && desktopFine);
       return next;
     });
-  }, []);
+  }, [clearScheduled]);
 
   const moveCursors = useCallback((moves: CursorMove[]) => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
     setCursors((prev) => {
       const next = { ...prev };
       for (const m of moves) {
-        if (exitTimersRef.current[m.id]) {
-          clearTimeout(exitTimersRef.current[m.id]);
-          delete exitTimersRef.current[m.id];
-        }
-        const dur = m.durationMs ?? 290;
+        const dur = m.durationMs ?? 240;
         next[m.id] = {
-          x: Math.max(16, Math.min(window.innerWidth - 135, m.x)),
-          y: Math.max(72, Math.min(window.innerHeight - 56, m.y)),
+          x: Math.max(20, Math.min(w - 142, m.x)),
+          y: Math.max(76, Math.min(h - 60, m.y)),
           durationMs: dur,
           clicking: Boolean(m.click),
           visible: m.visible ?? true,
@@ -161,7 +191,7 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
 
     const clickIds = moves.filter((m) => m.click).map((m) => m.id);
     if (clickIds.length > 0) {
-      window.setTimeout(() => {
+      const tid = window.setTimeout(() => {
         setCursors((prev) => {
           const next = { ...prev };
           for (const id of clickIds) {
@@ -169,7 +199,8 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
           }
           return next;
         });
-      }, 210);
+      }, 190);
+      timersRef.current.push(tid);
     }
   }, []);
 
@@ -177,20 +208,22 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
     (
       id: CursorId,
       el: Element | null,
-      opts?: { anchorX?: number; anchorY?: number; durationMs?: number; click?: boolean }
+      opts?: { anchorX?: number; anchorY?: number; offsetX?: number; offsetY?: number; durationMs?: number; click?: boolean }
     ) => {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       // Ignore off-screen targets so cursors never clip behind viewport edges
-      if (rect.bottom < 40 || rect.top > window.innerHeight - 20) return;
+      if (rect.bottom < 72 || rect.top > window.innerHeight - 40) return;
       const ax = opts?.anchorX ?? 0.5;
-      const ay = opts?.anchorY ?? 0.5;
+      const ay = opts?.anchorY ?? 0.0;
+      const ox = opts?.offsetX ?? 0;
+      const oy = opts?.offsetY ?? -18;
       moveCursors([
         {
           id,
-          x: rect.left + rect.width * ax,
-          y: rect.top + rect.height * ay,
-          durationMs: opts?.durationMs ?? 290,
+          x: rect.left + rect.width * ax + ox,
+          y: rect.top + rect.height * ay + oy,
+          durationMs: opts?.durationMs ?? 240,
           click: opts?.click,
           visible: true,
         },
@@ -199,18 +232,18 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
     [moveCursors]
   );
 
-  // Fade cursors cleanly away toward nearest horizontal edge after finishing a section
   const exitCursors = useCallback((ids?: CursorId[]) => {
     const list = ids ?? CURSOR_LIST.map((c) => c.id);
+    const w = window.innerWidth;
     setCursors((prev) => {
       const next = { ...prev };
       for (const id of list) {
         const cur = prev[id];
-        const goLeft = cur.x < window.innerWidth / 2;
+        const goLeft = cur.x < w / 2;
         next[id] = {
           ...cur,
-          x: goLeft ? Math.max(16, cur.x - 24) : Math.min(window.innerWidth - 135, cur.x + 24),
-          durationMs: 300,
+          x: goLeft ? Math.max(20, cur.x - 20) : Math.min(w - 142, cur.x + 20),
+          durationMs: 260,
           clicking: false,
           visible: false,
         };
@@ -229,12 +262,14 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
         toggleSkipAnimations,
         moveCursors,
         moveCursorToElement,
+        scheduleCursorStep,
+        beginSectionBuild,
         exitCursors,
       }}
     >
       {children}
 
-      {/* Persistent desktop Figma-style cursor overlay — never clips, never parks statically over text */}
+      {/* Persistent desktop gutter-safe cursor overlay — never clips, never parks statically over text */}
       {cursorsEnabled && !heroBuilding && (
         <div
           aria-hidden="true"
@@ -251,7 +286,7 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
                     st.clicking ? 0.84 : 1
                   })`,
                   opacity: st.visible ? 0.96 : 0,
-                  transition: `transform ${st.durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease`,
+                  transition: `transform ${st.durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease`,
                 }}
               >
                 <div className="flex flex-col items-start">

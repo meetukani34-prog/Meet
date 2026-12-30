@@ -6,20 +6,20 @@ import { useBuilder } from "./BuilderContext";
 import { useSectionBuild } from "./useSectionBuild";
 
 export function Certifications() {
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
     durationMs: 880,
-    onBuildStart: (el) => {
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const rows = el.querySelectorAll("[data-cert-row]");
-      if (rows[0]) moveCursorToElement("python", rows[0], { anchorX: 0.72, anchorY: 0.5, durationMs: 260 });
-      window.setTimeout(() => {
+      if (rows[0]) moveCursorToElement("python", rows[0], { anchorX: 0.85, anchorY: 0.0, offsetY: -16, durationMs: 220 });
+      scheduleCursorStep(() => {
         if (rows[rows.length - 1]) {
-          moveCursorToElement("python", rows[rows.length - 1], { anchorX: 0.72, anchorY: 0.5, durationMs: 300 });
+          moveCursorToElement("python", rows[rows.length - 1], { anchorX: 0.85, anchorY: 0.0, offsetY: -14, durationMs: 260 });
         }
-      }, 280);
-      window.setTimeout(() => exitCursors(), 820);
+      }, 280, gen);
+      scheduleCursorStep(() => exitCursors(), 820, gen);
     },
   });
 
@@ -57,7 +57,7 @@ export function Certifications() {
                     building
                       ? {
                           transform: `translate3d(${(1 - ease) * -22}px, 0, 0)`,
-                          opacity: Math.max(0.15, ease),
+                          opacity: Math.max(0.55, ease),
                         }
                       : undefined
                   }

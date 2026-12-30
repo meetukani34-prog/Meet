@@ -8,7 +8,7 @@ export function Footer() {
   const { animationsDisabled, toggleSkipAnimations } = useBuilder();
 
   return (
-    <footer className="bg-[#050505] py-6">
+    <footer className="bg-[#050505] py-4 sm:py-5">
       <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-3 px-5 sm:flex-row sm:px-8 lg:px-10">
         <p className="text-center font-mono text-xs text-[#CFC0A6] sm:text-left">
           {CONTACT.footerLine}

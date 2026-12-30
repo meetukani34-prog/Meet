@@ -8,21 +8,21 @@ import { useSectionBuild } from "./useSectionBuild";
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 950,
-    onBuildStart: (el) => {
+    durationMs: 900,
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const heading = el.querySelector("h2");
       const btnCopy = el.querySelector("[data-contact-copy]");
       const btnRes = el.querySelector("[data-contact-resume]");
-      moveCursorToElement("gemini", heading, { anchorX: 0.55, anchorY: 0.5, durationMs: 260 });
-      window.setTimeout(() => {
-        moveCursorToElement("python", btnCopy, { durationMs: 260, click: true });
-        moveCursorToElement("react", btnRes, { durationMs: 280, click: true });
-      }, 320);
-      window.setTimeout(() => exitCursors(), 900);
+      moveCursorToElement("gemini", heading, { anchorX: 0.72, anchorY: 0.0, offsetY: -18, durationMs: 220 });
+      scheduleCursorStep(() => {
+        moveCursorToElement("python", btnCopy, { anchorX: 0.5, anchorY: 0.0, offsetY: -18, durationMs: 230, click: true });
+        moveCursorToElement("react", btnRes, { anchorX: 0.5, anchorY: 0.0, offsetY: -18, durationMs: 250, click: true });
+      }, 280, gen);
+      scheduleCursorStep(() => exitCursors(), 840, gen);
     },
   });
 
@@ -46,7 +46,7 @@ export function Contact() {
     <section
       id="contact"
       ref={ref}
-      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-9 sm:py-12"
+      className="scroll-mt-20 border-b border-[#221e19] bg-[#050505] py-7 sm:py-9"
     >
       <div className="mx-auto max-w-[1400px] px-5 text-center sm:px-8 lg:px-10">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
@@ -72,7 +72,7 @@ export function Contact() {
           className="mt-6 flex flex-wrap items-center justify-center gap-3"
           style={
             building
-              ? { opacity: Math.max(0.2, btnEase), transform: `translate3d(0, ${(1 - btnEase) * 12}px, 0)` }
+              ? { opacity: Math.max(0.55, btnEase), transform: `translate3d(0, ${(1 - btnEase) * 12}px, 0)` }
               : undefined
           }
         >

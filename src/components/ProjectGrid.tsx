@@ -19,25 +19,26 @@ interface ProjectGridProps {
 
 export function ProjectGrid({ selectedSkill, onClearSkill }: ProjectGridProps) {
   const [activeFilter, setActiveFilter] = useState<Filter>("All");
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 1100,
-    onBuildStart: (el) => {
+    durationMs: 1050,
+    threshold: 0.14,
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const heading = el.querySelector("h2");
       const cards = el.querySelectorAll("article");
-      moveCursorToElement("python", heading, { anchorX: 0.72, anchorY: 0.5, durationMs: 260 });
-      if (cards[0]) moveCursorToElement("pandas", cards[0], { anchorX: 0.65, anchorY: 0.25, durationMs: 300 });
-      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.3, anchorY: 0.35, durationMs: 320 });
-      window.setTimeout(() => {
-        if (cards[0]) moveCursorToElement("pandas", cards[0].querySelector("a"), { durationMs: 250, click: true });
-        if (cards[2]) moveCursorToElement("supabase", cards[2], { anchorX: 0.6, anchorY: 0.3, durationMs: 290 });
-        if (cards[3]) moveCursorToElement("gemini", cards[3], { anchorX: 0.35, anchorY: 0.3, durationMs: 310 });
-      }, 390);
-      window.setTimeout(() => {
+      // Gutter-safe top corners — NEVER sit over readable card text!
+      moveCursorToElement("python", heading, { anchorX: 0.85, anchorY: 0.0, offsetY: -18, durationMs: 220 });
+      if (cards[0]) moveCursorToElement("pandas", cards[0], { anchorX: 0.9, anchorY: 0.0, offsetY: -16, durationMs: 260 });
+      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.08, anchorY: 0.0, offsetY: -16, durationMs: 280 });
+      scheduleCursorStep(() => {
+        if (cards[2]) moveCursorToElement("supabase", cards[2], { anchorX: 0.86, anchorY: 0.0, offsetY: -16, durationMs: 250 });
+        if (cards[3]) moveCursorToElement("gemini", cards[3], { anchorX: 0.12, anchorY: 0.0, offsetY: -16, durationMs: 260 });
+      }, 320, gen);
+      scheduleCursorStep(() => {
         exitCursors();
-      }, 1050);
+      }, 980, gen);
     },
   });
 
@@ -70,8 +71,8 @@ export function ProjectGrid({ selectedSkill, onClearSkill }: ProjectGridProps) {
               style={
                 building
                   ? {
-                      transform: `translate3d(${(1 - headingEase) * -38}px, 0, 0)`,
-                      opacity: Math.max(0.2, headingEase),
+                      transform: `translate3d(${(1 - headingEase) * -28}px, 0, 0)`,
+                      opacity: Math.max(0.8, headingEase),
                     }
                   : undefined
               }
@@ -80,7 +81,7 @@ export function ProjectGrid({ selectedSkill, onClearSkill }: ProjectGridProps) {
               <SectionOutline active={building && progress < 0.42} label="work" />
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm text-[#CFC0A6]">
-              Live, deployed products framed as problem → build → result. Only SARVAM-X is solo-built; AyurCTMS is a Smart India Hackathon team project.
+              3 live deployed products + 1 updating (source on GitHub), framed as problem → build → result. Only SARVAM-X is solo-built; AyurCTMS is a Smart India Hackathon team project.
             </p>
           </div>
 
@@ -152,7 +153,7 @@ export function ProjectGrid({ selectedSkill, onClearSkill }: ProjectGridProps) {
                     building
                       ? {
                           transform: `translate3d(${(1 - ease) * fromX}px, ${(1 - ease) * 14}px, 0)`,
-                          opacity: Math.max(0.1, ease),
+                          opacity: Math.max(0.55, ease),
                         }
                       : undefined
                   }

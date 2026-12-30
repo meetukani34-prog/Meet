@@ -9,21 +9,20 @@ import { SectionOutline } from "./SectionOutline";
 const ICONS = [Layers, Cpu, Radio, Award];
 
 export function NexusSpotlight() {
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 1000,
-    onBuildStart: (el) => {
+    durationMs: 950,
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const panel = el.querySelector("[data-nexus-panel]");
       const stats = el.querySelector("[data-nexus-stats]");
-      moveCursorToElement("python", panel, { anchorX: 0.03, anchorY: 0.08, durationMs: 260 });
-      moveCursorToElement("gemini", panel, { anchorX: 0.42, anchorY: 0.34, durationMs: 300 });
-      window.setTimeout(() => {
-        moveCursorToElement("python", panel, { anchorX: 0.96, anchorY: 0.92, durationMs: 320 });
-        moveCursorToElement("supabase", stats, { anchorX: 0.78, anchorY: 0.5, durationMs: 320 });
-      }, 330);
-      window.setTimeout(() => exitCursors(), 960);
+      moveCursorToElement("python", panel, { anchorX: 0.08, anchorY: 0.0, offsetY: -18, durationMs: 220 });
+      moveCursorToElement("gemini", panel, { anchorX: 0.78, anchorY: 0.0, offsetY: -18, durationMs: 250 });
+      scheduleCursorStep(() => {
+        moveCursorToElement("supabase", stats, { anchorX: 0.85, anchorY: 0.0, offsetY: -16, durationMs: 260 });
+      }, 280, gen);
+      scheduleCursorStep(() => exitCursors(), 880, gen);
     },
   });
 
@@ -47,7 +46,7 @@ export function NexusSpotlight() {
             building
               ? {
                   transform: `translate3d(0, ${(1 - panelEase) * 16}px, 0) scale(${0.99 + panelEase * 0.01})`,
-                  opacity: Math.max(0.25, panelEase),
+                  opacity: Math.max(0.6, panelEase),
                 }
               : undefined
           }
@@ -109,7 +108,7 @@ export function NexusSpotlight() {
                     className="rounded-2xl border border-[#26221c] bg-[#0a0a0a] p-4 transition hover:border-[#F97316]/50"
                     style={
                       building
-                        ? { opacity: Math.max(0.2, cardEase), transform: `translate3d(0, ${(1 - cardEase) * 14}px, 0)` }
+                        ? { opacity: Math.max(0.55, cardEase), transform: `translate3d(0, ${(1 - cardEase) * 14}px, 0)` }
                         : undefined
                     }
                   >

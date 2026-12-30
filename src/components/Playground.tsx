@@ -10,20 +10,20 @@ import { SectionOutline } from "./SectionOutline";
 
 export function Playground() {
   const [tab, setTab] = useState<"terminal" | "minilab">("terminal");
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 950,
-    onBuildStart: (el) => {
+    durationMs: 920,
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const heading = el.querySelector("h2");
       const term = el.querySelector("[data-lab-panel]");
-      moveCursorToElement("react", heading, { anchorX: 0.65, anchorY: 0.5, durationMs: 260 });
-      moveCursorToElement("gemini", term, { anchorX: 0.28, anchorY: 0.16, durationMs: 300, click: true });
-      window.setTimeout(() => {
-        moveCursorToElement("supabase", term, { anchorX: 0.58, anchorY: 0.5, durationMs: 290 });
-      }, 320);
-      window.setTimeout(() => exitCursors(), 900);
+      moveCursorToElement("react", heading, { anchorX: 0.85, anchorY: 0.0, offsetY: -18, durationMs: 220 });
+      moveCursorToElement("gemini", term, { anchorX: 0.25, anchorY: 0.0, offsetY: -16, durationMs: 250 });
+      scheduleCursorStep(() => {
+        moveCursorToElement("supabase", term, { anchorX: 0.82, anchorY: 0.0, offsetY: -16, durationMs: 260 });
+      }, 280, gen);
+      scheduleCursorStep(() => exitCursors(), 860, gen);
     },
   });
 
@@ -96,7 +96,7 @@ export function Playground() {
             building
               ? {
                   transform: `translate3d(0, ${(1 - panelEase) * 20}px, 0)`,
-                  opacity: Math.max(0.2, panelEase),
+                  opacity: Math.max(0.6, panelEase),
                 }
               : undefined
           }

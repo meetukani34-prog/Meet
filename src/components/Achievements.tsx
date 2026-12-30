@@ -7,17 +7,17 @@ import { useSectionBuild } from "./useSectionBuild";
 import { SectionOutline } from "./SectionOutline";
 
 export function Achievements() {
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 920,
-    onBuildStart: (el) => {
+    durationMs: 900,
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const cards = el.querySelectorAll("article");
-      if (cards[0]) moveCursorToElement("pandas", cards[0], { anchorX: 0.5, anchorY: 0.25, durationMs: 260 });
-      if (cards[1]) moveCursorToElement("supabase", cards[1], { anchorX: 0.5, anchorY: 0.25, durationMs: 300 });
-      if (cards[2]) moveCursorToElement("gemini", cards[2], { anchorX: 0.5, anchorY: 0.25, durationMs: 320 });
-      window.setTimeout(() => exitCursors(), 880);
+      if (cards[0]) moveCursorToElement("pandas", cards[0], { anchorX: 0.5, anchorY: 0.0, offsetY: -16, durationMs: 230 });
+      if (cards[1]) moveCursorToElement("supabase", cards[1], { anchorX: 0.5, anchorY: 0.0, offsetY: -16, durationMs: 250 });
+      if (cards[2]) moveCursorToElement("gemini", cards[2], { anchorX: 0.5, anchorY: 0.0, offsetY: -16, durationMs: 270 });
+      scheduleCursorStep(() => exitCursors(), 840, gen);
     },
   });
 
@@ -43,16 +43,16 @@ export function Achievements() {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-5 md:grid-cols-3">
+        <div className="mt-5 grid items-start gap-4 md:grid-cols-3">
           {ACHIEVEMENTS.map((item, idx) => {
             const isOrange = item.accent === "orange";
-            const p = Math.max(0, Math.min(1, (progress - idx * 0.12) / 0.55));
+            const p = Math.max(0, Math.min(1, (progress - idx * 0.1) / 0.5));
             const ease = 1 - Math.pow(1 - p, 3);
 
             return (
               <article
                 key={item.title}
-                className={`relative flex flex-col rounded-2xl border p-6 transition will-change-transform hover:-translate-y-0.5 ${
+                className={`relative flex flex-col rounded-2xl border p-5 transition will-change-transform hover:-translate-y-0.5 ${
                   isOrange
                     ? "border-[#F97316]/45 bg-[#111111] hover:border-[#F97316]"
                     : "border-[#2f2922] bg-[#111111] hover:border-[#F97316]/60"
@@ -60,8 +60,8 @@ export function Achievements() {
                 style={
                   building
                     ? {
-                        transform: `translate3d(0, ${(1 - ease) * 32}px, 0)`,
-                        opacity: Math.max(0.15, ease),
+                        transform: `translate3d(0, ${(1 - ease) * 24}px, 0)`,
+                        opacity: Math.max(0.55, ease),
                       }
                     : undefined
                 }

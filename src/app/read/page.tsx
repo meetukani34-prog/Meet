@@ -86,7 +86,7 @@ export default function ReadPage() {
               <strong className="text-[#F5EAD6]">94</strong>
             </li>
             <li>
-              Live projects: <strong className="text-[#F5EAD6]">4</strong>
+              Live projects: <strong className="text-[#F5EAD6]">3 live · 1 updating</strong>
             </li>
             <li>
               Certifications:{" "}
@@ -139,14 +139,18 @@ export default function ReadPage() {
                   {project.result}
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-4 text-[15px]">
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 hover:text-[#F5EAD6]"
-                  >
-                    Live Demo
-                  </a>
+                  {project.liveStatus === "live" ? (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#F97316] underline decoration-[#F97316]/70 underline-offset-4 hover:text-[#F5EAD6]"
+                    >
+                      Live Demo
+                    </a>
+                  ) : (
+                    <span className="text-[#D4A373]">Live Demo (updating)</span>
+                  )}
                   <a
                     href={project.githubUrl}
                     target="_blank"

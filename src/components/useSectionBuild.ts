@@ -8,27 +8,28 @@ export type SectionPhase = "waiting" | "building" | "done";
 interface UseSectionBuildOptions {
   /** Total build animation duration in ms (0.8s–1.2s fast & energetic) */
   durationMs?: number;
-  /** Called once right when the section starts building */
-  onBuildStart?: (sectionEl: HTMLElement) => void;
-  /** Trigger early as the section enters the viewport */
+  /** Called once right when the section starts building, receiving a build generation token */
+  onBuildStart?: (sectionEl: HTMLElement, gen: number) => void;
+  /** Trigger when ~20-30% of the section enters viewport */
   threshold?: number;
   rootMargin?: string;
 }
 
 /**
- * Coordinates a single fast build animation right as a section enters the viewport.
- * - Starts "done" on SSR so content is always visible for SEO / no-JS.
- * - Fast scroll past a section instantly snaps it to "done".
- * - Scrolling back up never replays.
+ * Shared fast section-build controller:
+ * - Defaults to "done" on SSR so first paint & SEO always show crisp final content.
+ * - Triggers once when section enters ~25-30% into view.
+ * - Includes a hard wall-clock safety timeout so NO section can EVER stay dim or stalled.
+ * - Fast scroll past snaps straight to "done". Scroll back up never replays.
  */
 export function useSectionBuild({
-  durationMs = 1000,
+  durationMs = 950,
   onBuildStart,
-  threshold = 0.08,
-  rootMargin = "0px 0px -10% 0px",
+  threshold = 0.2,
+  rootMargin = "0px 0px -6% 0px",
 }: UseSectionBuildOptions = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const { animationsDisabled, cursorsEnabled } = useBuilder();
+  const { animationsDisabled, cursorsEnabled, beginSectionBuild, exitCursors } = useBuilder();
   const [phase, setPhase] = useState<SectionPhase>("done");
   const [progress, setProgress] = useState(1);
   const startedRef = useRef(false);
@@ -55,9 +56,12 @@ export function useSectionBuild({
     }
 
     let rafId = 0;
+    let safetyTimer = 0;
+    let hiddenAt: number | null = null;
 
     const completeNow = () => {
       cancelAnimationFrame(rafId);
+      if (safetyTimer) window.clearTimeout(safetyTimer);
       startedRef.current = true;
       setProgress(1);
       setPhase("done");
@@ -66,26 +70,44 @@ export function useSectionBuild({
     const runBuild = () => {
       if (startedRef.current) return;
       startedRef.current = true;
+      const total = cursorsEnabled ? durationMs : Math.min(durationMs, 520);
+      const gen = beginSectionBuild();
       setPhase("building");
       setProgress(0);
-      // Slight delay so React commits visible starting frame before cursor positions compute
-      requestAnimationFrame(() => onStartRef.current?.(el));
 
-      const total = cursorsEnabled ? durationMs : Math.min(durationMs, 600);
+      requestAnimationFrame(() => onStartRef.current?.(el, gen));
+
       let startTs = performance.now();
+
+      const onVis = () => {
+        if (document.hidden) {
+          hiddenAt = performance.now();
+        } else if (hiddenAt !== null) {
+          startTs += performance.now() - hiddenAt;
+          hiddenAt = null;
+        }
+      };
+      document.addEventListener("visibilitychange", onVis);
+
+      // Hard safety watchdog: NEVER allow any section to stay dim or half-built
+      safetyTimer = window.setTimeout(() => {
+        document.removeEventListener("visibilitychange", onVis);
+        completeNow();
+        if (cursorsEnabled) exitCursors();
+      }, total + 260);
 
       const step = (now: number) => {
         if (document.hidden) {
-          startTs = now;
           rafId = requestAnimationFrame(step);
           return;
         }
-        const p = Math.min(1, (now - startTs) / total);
+        const p = Math.min(1, Math.max(0, (now - startTs) / total));
         setProgress(p);
         if (p < 1) {
           rafId = requestAnimationFrame(step);
         } else {
-          setPhase("done");
+          document.removeEventListener("visibilitychange", onVis);
+          completeNow();
         }
       };
 
@@ -119,10 +141,11 @@ export function useSectionBuild({
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (safetyTimer) window.clearTimeout(safetyTimer);
       io.disconnect();
       window.removeEventListener("scroll", onScrollFastCheck);
     };
-  }, [animationsDisabled, cursorsEnabled, durationMs, threshold, rootMargin]);
+  }, [animationsDisabled, cursorsEnabled, durationMs, threshold, rootMargin, beginSectionBuild, exitCursors]);
 
   return {
     ref: sectionRef,

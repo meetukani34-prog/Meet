@@ -7,19 +7,19 @@ import { useSectionBuild } from "./useSectionBuild";
 import { SectionOutline } from "./SectionOutline";
 
 export function Leadership() {
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 920,
-    onBuildStart: (el) => {
+    durationMs: 900,
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const cards = el.querySelectorAll("[data-lead-card]");
-      if (cards[0]) moveCursorToElement("python", cards[0], { anchorX: 0.85, anchorY: 0.25, durationMs: 280 });
-      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.16, anchorY: 0.35, durationMs: 280 });
-      window.setTimeout(() => {
-        if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.5, anchorY: 0.15, durationMs: 240, click: true });
-      }, 390);
-      window.setTimeout(() => exitCursors(), 880);
+      if (cards[0]) moveCursorToElement("python", cards[0], { anchorX: 0.88, anchorY: 0.0, offsetY: -16, durationMs: 240 });
+      if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.12, anchorY: 0.0, offsetY: -16, durationMs: 250 });
+      scheduleCursorStep(() => {
+        if (cards[1]) moveCursorToElement("react", cards[1], { anchorX: 0.5, anchorY: 0.0, offsetY: -16, durationMs: 220, click: true });
+      }, 320, gen);
+      scheduleCursorStep(() => exitCursors(), 840, gen);
     },
   });
 
@@ -58,7 +58,7 @@ export function Leadership() {
                   building
                     ? {
                         transform: `translate3d(${(1 - ease) * (idx === 0 ? -24 : 24)}px, 0, 0) rotate(${rot}deg)`,
-                        opacity: Math.max(0.2, ease),
+                        opacity: Math.max(0.55, ease),
                       }
                     : undefined
                 }

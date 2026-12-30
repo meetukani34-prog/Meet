@@ -161,11 +161,11 @@ export function HeroBuildSection() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animationsDisabled, phase]);
 
-  // Fast wall-clock 2.3s hero build sequence (hero + all counters 100% settled well under 3s!)
+  // Fast wall-clock 2.2s hero build sequence (counters start WITH headline & finish in 540ms!)
   useEffect(() => {
     if (phase !== "building") return;
 
-    const totalMs = 2300;
+    const totalMs = 2200;
     let rafId = 0;
     let startTs = performance.now();
     let hiddenAt: number | null = null;
@@ -317,7 +317,7 @@ export function HeroBuildSection() {
     scheduleDraw();
   };
 
-  // --- Snappy wall-clock 2.3s overlapping timeline ---
+  // --- Snappy wall-clock 2.2s timeline: full cream headline from frame 0, counters start WITH headline! ---
   const building = phase === "building";
   const t = building ? elapsedMs : 2350;
   const prog = (start: number, end: number) =>
@@ -329,49 +329,48 @@ export function HeroBuildSection() {
   };
   const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
 
-  const meetP = easeOutBack(prog(40, 420));
-  const meetX = building ? (1 - meetP) * -110 : 0;
-  const meetOpacity = building ? Math.min(1, prog(30, 170)) : 1;
-  const meetSelected = building && t >= 40 && t <= 560;
+  // Headline ALWAYS full cream (#F5EAD6) opacity 1 — animate slide & highlight outline only!
+  const meetP = easeOutBack(prog(20, 380));
+  const meetX = building ? (1 - meetP) * -90 : 0;
+  const meetSelected = building && t >= 20 && t <= 520;
 
-  const ukaniP = easeOutBack(prog(220, 620));
-  const ukaniX = building ? (1 - ukaniP) * -110 : 0;
-  const ukaniOpacity = building ? Math.min(1, prog(200, 360)) : 1;
-  const ukaniSelected = building && t >= 220 && t <= 760;
+  const ukaniP = easeOutBack(prog(180, 560));
+  const ukaniX = building ? (1 - ukaniP) * -90 : 0;
+  const ukaniSelected = building && t >= 180 && t <= 720;
 
-  const photoSlideP = easeOutCubic(prog(120, 640));
-  const photoResizeP = easeOutCubic(prog(640, 1020));
-  const photoX = building ? (1 - photoSlideP) * 120 : 0;
-  const photoScale = building ? 0.9 + photoResizeP * 0.1 : 1;
-  const photoOpacity = building ? Math.min(1, prog(100, 360)) : 1;
-  const photoSelected = building && t >= 160 && t <= 1200;
+  const photoSlideP = easeOutCubic(prog(80, 580));
+  const photoResizeP = easeOutCubic(prog(580, 960));
+  const photoX = building ? (1 - photoSlideP) * 100 : 0;
+  const photoScale = building ? 0.92 + photoResizeP * 0.08 : 1;
+  const photoOpacity = building ? Math.max(0.55, Math.min(1, prog(60, 280))) : 1;
+  const photoSelected = building && t >= 120 && t <= 1120;
 
   const taglineCount = building
-    ? Math.floor(prog(680, 1340) * TAGLINE.length)
+    ? Math.floor(prog(560, 1220) * TAGLINE.length)
     : TAGLINE.length;
   const visibleTagline = TAGLINE.slice(0, taglineCount);
-  const typingActive = building && t >= 660 && t <= 1420;
-  const subtitleOpacity = building ? easeOutCubic(prog(1220, 1540)) : 1;
+  const typingActive = building && t >= 540 && t <= 1300;
+  const subtitleOpacity = building ? Math.max(0.45, easeOutCubic(prog(1050, 1400))) : 1;
 
-  const viewWorkP = easeOutBack(prog(1100, 1520));
-  const viewWorkX = building ? (1 - viewWorkP) * -54 : 0;
-  const viewWorkY = building ? (1 - viewWorkP) * 16 : 0;
-  const viewWorkOpacity = building ? Math.min(1, prog(1060, 1260)) : 1;
-  const viewWorkPress = building && t >= 1540 && t <= 1700 ? 0.92 : 1;
+  const viewWorkP = easeOutBack(prog(980, 1400));
+  const viewWorkX = building ? (1 - viewWorkP) * -46 : 0;
+  const viewWorkY = building ? (1 - viewWorkP) * 14 : 0;
+  const viewWorkOpacity = building ? Math.max(0.55, Math.min(1, prog(940, 1180))) : 1;
+  const viewWorkPress = building && t >= 1420 && t <= 1580 ? 0.92 : 1;
 
-  const resumeP = easeOutBack(prog(1460, 1740));
-  const resumeScale = building ? 0.86 + resumeP * 0.14 : 1;
-  const resumeOpacity = building ? Math.min(1, prog(1440, 1620)) : 1;
+  const resumeP = easeOutBack(prog(1320, 1620));
+  const resumeScale = building ? 0.88 + resumeP * 0.12 : 1;
+  const resumeOpacity = building ? Math.max(0.55, Math.min(1, prog(1300, 1500))) : 1;
 
-  // Fast counters complete in 550ms (100% settled by 1.85s!)
-  const metricP = building ? easeOutCubic(prog(1300, 1850)) : 1;
+  // Counters START WITH HEADLINE and finish in 540ms (settled by 0.6s!)
+  const metricP = building ? easeOutCubic(prog(60, 600)) : 1;
   const cgpaVal = (8.15 * metricP).toFixed(2);
   const commitsVal = Math.round(94 * metricP);
-  const liveVal = Math.round(4 * metricP);
+  const liveVal = Math.round(3 * metricP);
   const oracleVal = `${Math.round(98 * metricP)}%`;
 
-  const chromeOpacity = building ? 1 - prog(1800, 2200) : 0;
-  const cursorOpacity = building ? 1 - prog(1880, 2220) : 0;
+  const chromeOpacity = building ? 1 - prog(1720, 2120) : 0;
+  const cursorOpacity = building ? 1 - prog(1780, 2140) : 0;
 
   const cursorPositions = useMemo(() => {
     const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
@@ -431,8 +430,8 @@ export function HeroBuildSection() {
         ? 78
         : lerp(78, 76, easeOutCubic(prog(1760, 2150)));
 
-    const sweepP = easeOutCubic(prog(1300, 1850));
-    const ex = t < 1300 ? lerp(88, 6, prog(1080, 1300)) : lerp(6, 86, sweepP);
+    const sweepP = easeOutCubic(prog(60, 600));
+    const ex = t < 60 ? lerp(88, 12, prog(0, 60)) : lerp(12, 84, sweepP);
     const ey = 90;
 
     return {
@@ -532,7 +531,7 @@ export function HeroBuildSection() {
                   }`}
                   style={
                     building
-                      ? { transform: `translate3d(${meetX}px, 0, 0)`, opacity: meetOpacity }
+                      ? { transform: `translate3d(${meetX}px, 0, 0)` }
                       : undefined
                   }
                 >
@@ -547,7 +546,7 @@ export function HeroBuildSection() {
                   }`}
                   style={
                     building
-                      ? { transform: `translate3d(${ukaniX}px, 0, 0)`, opacity: ukaniOpacity }
+                      ? { transform: `translate3d(${ukaniX}px, 0, 0)` }
                       : undefined
                   }
                 >
@@ -712,7 +711,7 @@ export function HeroBuildSection() {
       {/* SLIM METRICS PROOF STRIP */}
       <section
         aria-label="Key quantified outcomes"
-        className="relative z-20 border-y border-[#221e19] bg-[#050505] py-4 sm:py-5"
+        className="relative z-20 mb-2 border-y border-[#221e19] bg-[#050505] py-4 sm:py-5"
       >
         <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-x-6 gap-y-4 px-5 sm:grid-cols-3 sm:px-8 lg:grid-cols-5 lg:px-10">
           <div className="flex flex-col gap-0.5">
@@ -725,7 +724,7 @@ export function HeroBuildSection() {
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">{liveVal}</span>
-            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">live projects</span>
+            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">live projects · 1 updating</span>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">

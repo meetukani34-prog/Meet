@@ -6,18 +6,18 @@ import { useBuilder } from "./BuilderContext";
 import { useSectionBuild } from "./useSectionBuild";
 
 export function Education() {
-  const { moveCursorToElement, exitCursors, cursorsEnabled } = useBuilder();
+  const { moveCursorToElement, scheduleCursorStep, exitCursors, cursorsEnabled } = useBuilder();
 
   const { ref, building, progress } = useSectionBuild({
-    durationMs: 900,
-    onBuildStart: (el) => {
+    durationMs: 880,
+    onBuildStart: (el, gen) => {
       if (!cursorsEnabled) return;
       const bars = el.querySelector("[data-edu-bars]");
-      moveCursorToElement("supabase", bars, { anchorX: 0.25, anchorY: 0.35, durationMs: 250 });
-      window.setTimeout(() => {
-        moveCursorToElement("supabase", bars, { anchorX: 0.92, anchorY: 0.8, durationMs: 320 });
-      }, 280);
-      window.setTimeout(() => exitCursors(), 860);
+      moveCursorToElement("supabase", bars, { anchorX: 0.25, anchorY: 0.0, offsetY: -16, durationMs: 220 });
+      scheduleCursorStep(() => {
+        moveCursorToElement("supabase", bars, { anchorX: 0.9, anchorY: 0.0, offsetY: -16, durationMs: 260 });
+      }, 260, gen);
+      scheduleCursorStep(() => exitCursors(), 820, gen);
     },
   });
 

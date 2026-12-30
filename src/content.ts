@@ -5,6 +5,7 @@ export interface Project {
   shortTitle: string;
   subtitle: string;
   liveUrl: string;
+  liveStatus: "live" | "updating";
   githubUrl: string;
   thumbnail?: string;
   accentColor: string;
@@ -34,6 +35,10 @@ export interface TerminalPrompt {
   answer: string[];
 }
 
+export const GITHUB_USERNAME = "meetukani34-prog";
+const GITHUB_BASE = `https://github.com/${GITHUB_USERNAME}`;
+const LINKEDIN_URL = "https://www.linkedin.com/in/meet-ukani-0146a7383/";
+
 export const SITE_CONFIG = {
   name: "Meet Ukani",
   shortMark: "MU // LAB",
@@ -42,8 +47,8 @@ export const SITE_CONFIG = {
     "MODEL LAB / Mission Control — Portfolio of Meet Ukani, Data Science undergraduate at Rathinam Institute of Technology, Bengaluru building AI-powered products that actually ship.",
   location: "Bengaluru, Karnataka, India",
   email: "meet.ukani01@gmail.com",
-  github: "https://github.com/meetukani34-prog",
-  linkedin: "https://www.linkedin.com/in/meet-ukani-0146a7383/",
+  github: GITHUB_BASE,
+  linkedin: LINKEDIN_URL,
   photoPath: "/meet-cutout.webp" as string | null,
   resumePath: "/resume/meet-ukani-resume.pdf" as string | null,
   statusText: "Open to internships",
@@ -67,14 +72,14 @@ export const HERO = {
     { label: "CGPA", value: 8.15, decimals: 2, suffix: "" },
     { label: "Oracle AI", value: 98, decimals: 0, suffix: "%" },
     { label: "VP, All Clubs", value: 1, decimals: 0, prefix: "#", suffix: "" },
-    { label: "Live Projects", value: 4, decimals: 0, suffix: "" },
+    { label: "Live Projects", value: 3, decimals: 0, suffix: "" },
   ],
 };
 
 export const PROOF_STRIP = [
   { stat: "8.15/10", label: "CGPA" },
   { stat: "98%", label: "Oracle AI Foundations" },
-  { stat: "4", label: "Live projects deployed" },
+  { stat: "3", label: "Live projects deployed" },
   { stat: "94", label: "Commits on SARVAM-X (solo)" },
   { stat: "VP", label: "ALL student clubs" },
   { stat: "4th", label: "Mathematics Challenge 2024 (State Level)" },
@@ -89,7 +94,8 @@ export const PROJECTS: Project[] = [
     shortTitle: "SARVAM-X",
     subtitle: "Solo-built AI Learning & Security Platform",
     liveUrl: "https://sarvam-x.vercel.app/",
-    githubUrl: "https://github.com/meetukani34-prog/SARVAM-X",
+    liveStatus: "live",
+    githubUrl: `${GITHUB_BASE}/SARVAM-X`,
     thumbnail: "/projects/sarvam-x.webp",
     accentColor: "#F97316",
     category: ["AI-ML", "Full-Stack"],
@@ -130,7 +136,8 @@ export const PROJECTS: Project[] = [
     shortTitle: "ExamGuard",
     subtitle: "AI Exam Portal",
     liveUrl: "https://examnew-phi.vercel.app/",
-    githubUrl: "https://github.com/meetukani34-prog/ExamGuard",
+    liveStatus: "live",
+    githubUrl: `${GITHUB_BASE}/ExamGuard`,
     thumbnail: "/projects/examguard.webp",
     accentColor: "#F5EAD6",
     category: ["AI-ML", "Full-Stack"],
@@ -165,16 +172,17 @@ export const PROJECTS: Project[] = [
     shortTitle: "Health QR",
     subtitle: "Digital Healthcare Identity",
     liveUrl: "https://universal-health-qr.vercel.app/",
-    githubUrl: "https://github.com/meetukani34-prog/Universal-Health-QR",
-    accentColor: "#B8A98F",
+    liveStatus: "updating",
+    githubUrl: `${GITHUB_BASE}/Universal-Health-QR`,
+    accentColor: "#D4A373",
     category: ["Full-Stack", "Community"],
-    badge: "LIVE DEPLOYED",
+    badge: "DEMO UPDATING",
     ownershipNote: "Digital healthcare identity system",
     problem:
       "Essential health information is hard to retrieve exactly when it is needed most.",
     build:
       "A QR-based digital healthcare identity system for accessing and sharing health information, designed to make essential health information easier to retrieve when it is needed most.",
-    result: "Live deployed QR health identity system.",
+    result: "Source on GitHub; live Vercel demo currently updating.",
     tags: ["Digital Healthcare", "QR"],
     skillsUsed: [
       "HTML",
@@ -188,7 +196,7 @@ export const PROJECTS: Project[] = [
     metrics: [
       { label: "Access", value: "QR Code" },
       { label: "Domain", value: "Healthcare" },
-      { label: "Status", value: "Live" },
+      { label: "Status", value: "Updating" },
     ],
     sparkline: [8, 16, 20, 32, 36, 44, 52, 60, 64],
   },
@@ -199,9 +207,10 @@ export const PROJECTS: Project[] = [
     shortTitle: "AyurCTMS",
     subtitle: "Ayurveda Clinical Trial Management System",
     liveUrl: "https://ayurctms.vercel.app/",
-    githubUrl: "https://github.com/meetukani34-prog/SIH",
+    liveStatus: "live",
+    githubUrl: `${GITHUB_BASE}/SIH`,
     thumbnail: "/projects/ayurctms.webp",
-    accentColor: "#EA580C",
+    accentColor: "#FB923C",
     category: ["Full-Stack", "Community"],
     badge: "TEAM PROJECT — SMART INDIA HACKATHON",
     ownershipNote: "Team project built for Smart India Hackathon",
@@ -434,7 +443,7 @@ export const TERMINAL_PROMPTS: TerminalPrompt[] = [
     answer: [
       "[EXP-01] SARVAM-X (SOLO · 94 commits) → https://sarvam-x.vercel.app/",
       "[EXP-02] ExamGuard (AI Exam Portal) → https://examnew-phi.vercel.app/",
-      "[EXP-03] Universal Health QR (Healthcare ID) → https://universal-health-qr.vercel.app/",
+      "[EXP-03] Universal Health QR (Healthcare ID) → Demo updating · https://github.com/meetukani34-prog/Universal-Health-QR",
       "[EXP-04] AyurCTMS (TEAM PROJECT · SIH) → https://ayurctms.vercel.app/",
       "[FEATURED] NEXUS (CO-DEVELOPED) → Used for BE / BCA / BBA coding events",
     ],
@@ -467,8 +476,8 @@ export const TERMINAL_PROMPTS: TerminalPrompt[] = [
     query: "contact --channels",
     answer: [
       "Email: meet.ukani01@gmail.com (fastest way to reach me)",
-      "GitHub: https://github.com/meetukani34-prog",
-      "LinkedIn: https://www.linkedin.com/in/meet-ukani-0146a7383/",
+      `GitHub: ${GITHUB_BASE}`,
+      `LinkedIn: ${LINKEDIN_URL}`,
       "Status: Open to internships, hackathon teams & open-source collaboration",
     ],
   },
