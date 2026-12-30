@@ -18,6 +18,7 @@ import { About } from "./About";
 import { Education } from "./Education";
 import { Contact } from "./Contact";
 import { Footer } from "./Footer";
+import { EpochStatusBar } from "./EpochStatusBar";
 
 export function PortfolioClient() {
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
@@ -64,6 +65,7 @@ export function PortfolioClient() {
           </main>
 
           <Footer />
+          <EpochStatusBar />
         </div>
 
         {/* Achievement toast */}
