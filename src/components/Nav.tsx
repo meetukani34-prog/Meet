@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Sparkles, X } from "lucide-react";
 import { SITE_CONFIG } from "@/content";
+import { useBuilder } from "./BuilderContext";
 
 interface NavProps {
   onLogoEasterEgg: () => void;
@@ -16,6 +17,7 @@ const NAV_LINKS = [
 ];
 
 export function Nav({ onLogoEasterEgg }: NavProps) {
+  const { animationsDisabled, toggleSkipAnimations } = useBuilder();
   const [active, setActive] = useState("#work");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -105,9 +107,18 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
             {SITE_CONFIG.statusText}
           </span>
 
+          <button
+            type="button"
+            onClick={toggleSkipAnimations}
+            className="hidden h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#2a251e] bg-[#111111] px-3 font-mono text-[11px] text-[#CFC0A6] transition hover:border-[#F97316] hover:text-[#F5EAD6] md:inline-flex"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+            <span>{animationsDisabled ? "Play animations" : "Skip animations"}</span>
+          </button>
+
           <a
             href="/read"
-            className="hidden text-xs font-medium text-[#F5EAD6] underline decoration-[#C8B99E]/70 underline-offset-4 transition hover:text-[#F97316] hover:decoration-[#F97316] md:inline-flex"
+            className="hidden whitespace-nowrap text-xs font-medium text-[#F5EAD6] underline decoration-[#C8B99E]/70 underline-offset-4 transition hover:text-[#F97316] hover:decoration-[#F97316] lg:inline-flex"
           >
             Read it as a page
           </a>
@@ -158,6 +169,19 @@ export function Nav({ onLogoEasterEgg }: NavProps) {
               >
                 Read it as a page
               </a>
+            </li>
+            <li className="pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  toggleSkipAnimations();
+                  setMenuOpen(false);
+                }}
+                className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#2a251e] bg-[#111111] px-4 font-mono text-xs text-[#CFC0A6] transition hover:border-[#F97316] hover:text-[#F5EAD6]"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+                <span>{animationsDisabled ? "Play animations" : "Skip animations"}</span>
+              </button>
             </li>
             <li>
               <a
