@@ -366,7 +366,7 @@ export function HeroBuildSection() {
   const metricP = building ? easeOutCubic(prog(60, 600)) : 1;
   const cgpaVal = (8.15 * metricP).toFixed(2);
   const commitsVal = Math.round(94 * metricP);
-  const liveVal = Math.round(3 * metricP);
+  const liveVal = Math.round(4 * metricP);
   const oracleVal = `${Math.round(98 * metricP)}%`;
 
   const chromeOpacity = building ? 1 - prog(1720, 2120) : 0;
@@ -724,7 +724,7 @@ export function HeroBuildSection() {
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">{liveVal}</span>
-            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">live projects · 1 updating</span>
+            <span className="font-mono text-[11px] leading-snug text-[#CFC0A6] sm:text-xs">live projects</span>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="font-display text-2xl font-bold tracking-tight text-[#F5EAD6] sm:text-3xl">

@@ -81,7 +81,7 @@ export function ProjectGrid({ selectedSkill, onClearSkill }: ProjectGridProps) {
               <SectionOutline active={building && progress < 0.42} label="work" />
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm text-[#CFC0A6]">
-              3 live deployed products + 1 updating (source on GitHub), framed as problem → build → result. Only SARVAM-X is solo-built; AyurCTMS is a Smart India Hackathon team project.
+              Four live, deployed products framed as problem → build → result. Only SARVAM-X is solo-built; AyurCTMS is a Smart India Hackathon team project.
             </p>
           </div>
 

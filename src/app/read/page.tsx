@@ -86,7 +86,7 @@ export default function ReadPage() {
               <strong className="text-[#F5EAD6]">94</strong>
             </li>
             <li>
-              Live projects: <strong className="text-[#F5EAD6]">3 live · 1 updating</strong>
+              Live projects: <strong className="text-[#F5EAD6]">4</strong>
             </li>
             <li>
               Certifications:{" "}
